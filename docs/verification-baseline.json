@@ -1,0 +1,220 @@
+{
+  "specification_version": "2.2",
+  "source_path": "reference/gate_model.py",
+  "source_sha256": "dbb3756ad643f4865005b65f5f240c4e960b9bf1ff23e2f867dd478475a4519c",
+  "command": "python3 -m reference.gate_model",
+  "verification_scope": "synthetic_reference_model_not_real_project_acceptance",
+  "result": {
+    "scope": "abstract_gate_reference_model_not_product_runtime",
+    "targeted_assertions": 46,
+    "targeted_passed": 46,
+    "truth_table_rows": 1024,
+    "bounded_depth": 4,
+    "bounded_event_kinds": 14,
+    "bounded_transitions": 18312,
+    "unique_states": 6289,
+    "layer_counts": [
+      2,
+      23,
+      174,
+      1109,
+      6289
+    ],
+    "targeted_results": [
+      {
+        "id": "T01_positive_engineering_and_trial",
+        "passed": true
+      },
+      {
+        "id": "T02_draft_without_runtime_never_verifies",
+        "passed": true
+      },
+      {
+        "id": "T03_missing_format",
+        "passed": true
+      },
+      {
+        "id": "T03_missing_build",
+        "passed": true
+      },
+      {
+        "id": "T03_missing_static",
+        "passed": true
+      },
+      {
+        "id": "T03_missing_design",
+        "passed": true
+      },
+      {
+        "id": "T03_missing_trace",
+        "passed": true
+      },
+      {
+        "id": "T03_missing_bytes",
+        "passed": true
+      },
+      {
+        "id": "T03_missing_run",
+        "passed": true
+      },
+      {
+        "id": "T04_quality_FAIL",
+        "passed": true
+      },
+      {
+        "id": "T04_quality_UNKNOWN",
+        "passed": true
+      },
+      {
+        "id": "T04_quality_NOT_APPLICABLE",
+        "passed": true
+      },
+      {
+        "id": "T05_execution_NOT_RUN",
+        "passed": true
+      },
+      {
+        "id": "T05_execution_RUNNING",
+        "passed": true
+      },
+      {
+        "id": "T05_execution_INTERRUPTED",
+        "passed": true
+      },
+      {
+        "id": "T05_execution_EXECUTION_FAILED",
+        "passed": true
+      },
+      {
+        "id": "T06_uncommitted_or_forged_EXECUTOR",
+        "passed": true
+      },
+      {
+        "id": "T06_uncommitted_or_forged_MODEL",
+        "passed": true
+      },
+      {
+        "id": "T07_late_old_build_never_current",
+        "passed": true
+      },
+      {
+        "id": "T08_failure_cannot_reuse_previous_success",
+        "passed": true
+      },
+      {
+        "id": "T09_schema_requires_source_dependency_recheck",
+        "passed": true
+      },
+      {
+        "id": "T10_rebuilt_schema_path_can_complete",
+        "passed": true
+      },
+      {
+        "id": "T11_cache_change_env",
+        "passed": true
+      },
+      {
+        "id": "T11_cache_change_rules",
+        "passed": true
+      },
+      {
+        "id": "T11_cache_change_checker",
+        "passed": true
+      },
+      {
+        "id": "T12_independent_oracle_confirmed",
+        "passed": true
+      },
+      {
+        "id": "T12_independent_oracle_before_generation",
+        "passed": true
+      },
+      {
+        "id": "T12_independent_origin",
+        "passed": true
+      },
+      {
+        "id": "T13_changed_oracle_invalidates_trace_data_run",
+        "passed": true
+      },
+      {
+        "id": "T14_design_invalidates_basis_and_confirmation",
+        "passed": true
+      },
+      {
+        "id": "T15_changed_data",
+        "passed": true
+      },
+      {
+        "id": "T15_changed_driver",
+        "passed": true
+      },
+      {
+        "id": "T15_changed_cases",
+        "passed": true
+      },
+      {
+        "id": "T16_control_isolated",
+        "passed": true
+      },
+      {
+        "id": "T16_control_capability",
+        "passed": true
+      },
+      {
+        "id": "T16_control_ledger_known",
+        "passed": true
+      },
+      {
+        "id": "T16_control_source_committed",
+        "passed": true
+      },
+      {
+        "id": "T17_exception_expired",
+        "passed": true
+      },
+      {
+        "id": "T18_business_unresolved",
+        "passed": true
+      },
+      {
+        "id": "T19_budget_durable_bounded",
+        "passed": true
+      },
+      {
+        "id": "T20_resume_does_not_commit_pending",
+        "passed": true
+      },
+      {
+        "id": "T21_analysis_does_not_turn_failed_run_green",
+        "passed": true
+      },
+      {
+        "id": "T22_optional_coverage_not_base_blocker",
+        "passed": true
+      },
+      {
+        "id": "T23_required_coverage_blocks_if_missing",
+        "passed": true
+      },
+      {
+        "id": "T24_new_binary_rechecks_static_and_run",
+        "passed": true
+      },
+      {
+        "id": "T25_independent_boundary_illustration",
+        "passed": true
+      }
+    ],
+    "not_verified": [
+      "filesystem_isolation",
+      "build_tool_and_receipts",
+      "application_semantics",
+      "real_byte_fixtures",
+      "human_oracle_truth",
+      "external_side_effect_atomicity",
+      "unbounded_concurrency_and_liveness",
+      "production_executor_implementation"
+    ]
+  }
+}
