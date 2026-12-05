@@ -36,10 +36,14 @@ def classify(old, new, kind):
     return "value-difference"
 
 
+def context_digest(context):
+    encoded = json.dumps(context, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def evidence(ident, field, old, new, rule):
     context = {"id": ident, "field": field, "old": old, "new": new, "rule": rule}
-    encoded = json.dumps(context, ensure_ascii=False, sort_keys=True).encode("utf-8")
-    return {**context, "context_digest": hashlib.sha256(encoded).hexdigest(),
+    return {**context, "context_digest": context_digest(context),
             "class": classify(old, new, rule["kind"]),
             "investigation": {"hypothesis": None, "counterevidence": None, "next_check": None}}
 

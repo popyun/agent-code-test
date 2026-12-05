@@ -32,4 +32,4 @@
 
 “依据、候选原因、反证、下一步”四项适合直接复用。结构检查能发现缺项，原因是否成立要看调查证据。示例只演示调查路径；评估真实归因效果需要有已确认原因的样本。[通用 Agent 设计模板](../templates/agent-design.md)
 
-**开发参考**　[差异分析独立重写示例](../../examples/result-differences/README.md) · [原附件用途对照](../../examples/result-differences/materials.md)
+**开发参考**　[差异分析独立重写示例](../../examples/result-differences/README.md) · [原附件用途对照](../../examples/result-differences/materials.md) · [角色、提示词与工具](../../examples/result-differences/AGENT-WORKFLOW.md)
