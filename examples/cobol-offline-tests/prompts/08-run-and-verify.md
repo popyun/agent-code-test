@@ -4,12 +4,12 @@
 
 **输入**　已有可执行文件及其构建标识、确认过的测试包、新结果目录、目标环境分配。
 
-**工具与操作**　合成驱动执行 `python3 run_demo.py /path/to/demo artifacts/demo-01/packet artifacts/demo-01/results`。接收现成回执用 `python3 packet.py verify artifacts/demo-01/packet artifacts/demo-01/results`。真实工程另接执行器和日志断言。
+**工具与操作**　合成驱动执行 `python3 run_demo.py /path/to/demo artifacts/demo-01/packet artifacts/demo-01/results`。驱动先核对资料版本及清单字节，成功后才建立结果目录、启动 READY 用例。接收现成回执用 `python3 packet.py verify artifacts/demo-01/packet artifacts/demo-01/results`，同时核对结果目录中的用例号是否都在本包 READY 范围。真实工程另接执行器和日志断言。
 
 **交付**　返回码、每例回执、已跑和未跑的计数。例 C-01 输出 AA 加 LF，C-02/C-03 必须有零字节文件，C-04 为 NOT_RUN。
 
 **通过条件**　判定工具返回 0 且 READY 的运行数、版本和断言均相符；HELD 单列。若要求日志检查还需其自身证据。
 
-**失败或资料不足**　1 表示业务返回码或输出不符；2 为回执缺失、包版本错、文件损坏等控制故障。分别移交业务排查或执行环境修复。
+**失败或资料不足**　1 表示业务返回码或输出不符。2 表示资料或回执有问题。包字节损坏时保留旧包，从 05 生成新包并完成 06、07 的读回与交接。回执混入 HELD 或其他批次编号时，保留原目录，核实执行范围，在新目录重收或重跑 08。
 
 [步骤顺序与交接方式](../AGENT-WORKFLOW.md) · [附件用途对照](../materials.md)（T03–T09、T11、T22、T25）

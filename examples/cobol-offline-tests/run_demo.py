@@ -1,10 +1,9 @@
 """Run the synthetic stdin/stdout COBOL demo using an already-prepared packet."""
 import argparse
-import json
 import subprocess
 import sys
 from pathlib import Path
-from packet import SPEC, verify
+from packet import checked_packet, verify
 
 
 def main():
@@ -13,13 +12,14 @@ def main():
     parser.add_argument("packet", type=Path)
     parser.add_argument("results", type=Path)
     args = parser.parse_args()
-    args.results.mkdir(exist_ok=False)
+    cases, files = checked_packet(args.packet)
     executable = args.executable.resolve(strict=True)
-    for case in json.loads(SPEC.read_text(encoding="utf-8")):
+    args.results.mkdir(exist_ok=False)
+    for case in cases:
         if case["status"] != "READY":
             continue
         ident = case["id"]
-        record = (args.packet / f"{ident}.in").read_bytes()
+        record = files[f"{ident}.in"]
         # ACCEPT reads a terminal line. The newline belongs to the driver, not the six-byte record.
         result = subprocess.run([str(executable)], input=record + b"\n", capture_output=True,
                                 cwd=args.results, timeout=10)

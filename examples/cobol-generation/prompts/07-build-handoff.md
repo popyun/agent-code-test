@@ -4,7 +4,21 @@
 
 **输入**　目标方言、构建或链接任务、源码和 COPY 修订、独立输入与预期。
 
-**工具与操作**　本机合成例可执行 `cobc -fixed -I . -x -o artifacts/demo-01/demo DEMO.cbl`，成功后执行 `printf 'AA001Y\n' | artifacts/demo-01/demo`。部署工程替换为被授权的目标构建和运行入口。
+**工具与操作**　绑定 05 检查过的源码和 COPY。在本次候选目录中运行编译器可避免从上层工程捡到同名成员。下面示例假定源码与成员同目录；成员单独存放时传入 03 登记的目录，并核对实际搜索顺序。每轮构建用新的输出目录。部署工程替换为授权的目标构建和运行入口。
+
+```sh
+# 从项目目录运行，按本次记录替换候选位置。
+run_dir=artifacts/demo-01
+candidate="$run_dir/candidate"
+build_dir="$PWD/$run_dir/build-01"
+mkdir "$build_dir" &&
+  printf 'AA\n' > "$build_dir/expected" &&
+  (cd "$candidate" && cobc -fixed -I . -x -o "$build_dir/demo" DEMO.cbl) &&
+  printf 'AA001Y\n' | "$build_dir/demo" > "$build_dir/actual" &&
+  cmp "$build_dir/expected" "$build_dir/actual"
+```
+
+退出状态和逐项断言分别存档。直接核对仓库自带源码时把 `candidate` 设为 `.`。
 
 **交付**　记录编译器及方言、选项、成员查找顺序、日志和新产物；执行记录含返回码与输出。
 

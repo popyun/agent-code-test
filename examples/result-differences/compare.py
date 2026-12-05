@@ -41,6 +41,11 @@ def context_digest(context):
     return hashlib.sha256(encoded).hexdigest()
 
 
+def valid_field_rule(rule):
+    return (isinstance(rule, dict) and rule.get("kind") in ("number", "identifier")
+            and isinstance(rule.get("source"), str) and bool(rule["source"].strip()))
+
+
 def evidence(ident, field, old, new, rule):
     context = {"id": ident, "field": field, "old": old, "new": new, "rule": rule}
     return {**context, "context_digest": context_digest(context),
@@ -51,9 +56,9 @@ def evidence(ident, field, old, new, rule):
 def compare(old_path, new_path, policy):
     old, old_names = load_rows(old_path)
     new, new_names = load_rows(new_path)
-    if old_names != new_names or old_names - {"id"} != set(policy):
+    if not isinstance(policy, dict) or old_names != new_names or old_names - {"id"} != set(policy):
         raise ValueError("CSV schemas and field rules must agree before comparing")
-    if any(rule.get("kind") not in {"number", "identifier"} or not rule.get("source") for rule in policy.values()):
+    if not all(valid_field_rule(rule) for rule in policy.values()):
         raise ValueError("Every field requires a supported kind and a design reference")
     for ident in sorted(old.keys() | new.keys()):
         if ident not in old or ident not in new:

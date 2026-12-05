@@ -1,0 +1,89 @@
+{
+  "id": "sample-1",
+  "field": "quantity",
+  "context_digest": "a64a3f2410aa446086c982465403a130f76f50a536ec0fd7612a39aaa0db706d",
+  "observations": {
+    "output_scope": {
+      "design": "已给规则涉及本字段，未给出整批输出范围。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "old.csv 含 quantity。",
+      "new": "new.csv 含 quantity。",
+      "basis": "本次只复核 sample-1 的字段差异，整批输出范围不参与判定。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant"
+    },
+    "row_selection": {
+      "design": "材料指定同批唯一键 sample-1。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "old.csv 仅有一行命中该键。",
+      "new": "new.csv 仅有一行命中该键。",
+      "basis": "按唯一键配对，两份文件都能定位到指定行。",
+      "old_verdict": "match",
+      "new_verdict": "match"
+    },
+    "transformation": {
+      "design": "规则规定比较方式，未规定上游如何生成输出。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "可见输出 007，未提供生成过程。",
+      "new": "可见输出 7，未提供生成过程。",
+      "basis": "规则允许按数值直接比较，无须推断生成过程。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant"
+    },
+    "null_blank": {
+      "design": "本行两侧都有非空值。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "007 为非空值。",
+      "new": "7 为非空值。",
+      "basis": "空值及空串处理不参与本行判定。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant"
+    },
+    "representation": {
+      "design": "rules.json §1 要求数量按数值比较。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "文件中的字符为 007。",
+      "new": "文件中的字符为 7。",
+      "basis": "按 §1 转为数值后两者均为 7，差异仅在写法。",
+      "old_verdict": "match",
+      "new_verdict": "match"
+    },
+    "code_mapping": {
+      "design": "已给规则未要求映射。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "可见输出 007。",
+      "new": "可见输出 7。",
+      "basis": "判定两值相等与否只需应用该字段的比较规则。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant"
+    },
+    "exceptions": {
+      "design": "已给条款未列出适用于本行的例外。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "该行给出明确的非空值。",
+      "new": "该行给出明确的非空值。",
+      "basis": "按所给通用条款即可判别本行差异。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant"
+    },
+    "split_changes": {
+      "design": "基准规则只约定字段比较方式。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "旧侧拆分不在本项范围内。",
+      "new": "仅可见最终输出 7。",
+      "basis": "材料没有拆分设计、日志或中间值，无法核对新侧拆分是否影响输出。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "missing-evidence"
+    }
+  },
+  "hypotheses": [
+    {
+      "cause": "两侧可能使用了不同的数值输出格式。",
+      "evidence": "旧值 007 和新值 7 的差别只有前导零，两值按 §1 相等。",
+      "uncertainty": "输出未显示前导零是何时添加或移除的。",
+      "next_check": "如需解释格式来源，核对两侧该字段的输出格式以及新侧拆分前后的值。"
+    }
+  ],
+  "next_owner": "evidence-owner",
+  "summary": "数量按 §1 数值相等，007 与 7 仅写法不同。未提供拆分设计或中间值，新侧拆分影响待补证。"
+}

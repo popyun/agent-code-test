@@ -94,6 +94,12 @@ class ExampleTests(unittest.TestCase):
             self.assertIn("quantity: missing review", full.stdout)
             self.assertEqual(check("--row", "unknown", "site").returncode, 2)
 
+            rows = json.loads(result.stdout)
+            rows[1]["class"] = "format-only"
+            facts.write_text(json.dumps(rows), encoding="utf-8")
+            self.assertEqual(check(*site).returncode, 2)
+            facts.write_text(result.stdout, encoding="utf-8")
+
             for invalid in ({"context_digest": "stale"}, {"observations": {}},
                             {"hypotheses": []}, {"next_owner": "old-system"}):
                 with self.subTest(invalid=invalid):
@@ -104,6 +110,23 @@ class ExampleTests(unittest.TestCase):
             rows[1]["new"] = "changed after comparison"
             facts.write_text(json.dumps(rows), encoding="utf-8")
             self.assertEqual(check(*site).returncode, 2)
+
+    def test_recorded_review_scopes(self):
+        group = "result-differences"
+        root = EXAMPLES / group
+        batch = run(group, "compare.py", root / "old.csv", root / "new.csv", root / "rules.json")
+        self.assertEqual(batch.returncode, 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            facts = Path(tmp) / "facts.json"
+            facts.write_text(batch.stdout, encoding="utf-8")
+            full = root / "validation" / "full"
+            retry = root / "validation" / "site-retry"
+            self.assertEqual(run(group, "check_reviews.py", facts, full).returncode, 0)
+            selected = run(group, "check_reviews.py", facts, retry, "--row", "sample-1", "site")
+            self.assertEqual(selected.returncode, 0)
+            incomplete = run(group, "check_reviews.py", facts, retry)
+            self.assertEqual(incomplete.returncode, 1)
+            self.assertIn("quantity: missing review", incomplete.stdout)
 
     def test_comparison_rules(self):
         group = "result-differences"
@@ -118,6 +141,9 @@ class ExampleTests(unittest.TestCase):
             rows = json.loads(result.stdout)
             self.assertEqual([x["class"] for x in rows], ["format-only", "value-difference"])
             rules = json.loads((root / "rules.json").read_text(encoding="utf-8"))
+            invalid = Path(tmp) / "invalid-rule.json"
+            invalid.write_text(json.dumps({**rules, "site": None}), encoding="utf-8")
+            self.assertEqual(compare(invalid).returncode, 2)
             rules["site"]["source"] = "updated rule"
             updated = Path(tmp) / "rules.json"
             updated.write_text(json.dumps(rules), encoding="utf-8")

@@ -1,0 +1,89 @@
+{
+  "id": "sample-1",
+  "field": "site",
+  "context_digest": "d6135a50760995835a21e08f34eebaf38af76b72fd0e567acefcad775f43171e",
+  "observations": {
+    "output_scope": {
+      "design": "已给规则涉及本字段，未给出整批输出范围。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "old.csv 含 site。",
+      "new": "new.csv 含 site。",
+      "basis": "本次只复核 sample-1 的字段差异，整批输出范围不参与判定。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant"
+    },
+    "row_selection": {
+      "design": "材料指定同批唯一键 sample-1。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "old.csv 仅有一行命中该键。",
+      "new": "new.csv 仅有一行命中该键。",
+      "basis": "按唯一键配对，两份文件都能定位到指定行。",
+      "old_verdict": "match",
+      "new_verdict": "match"
+    },
+    "transformation": {
+      "design": "规则规定比较方式，未规定上游如何生成输出。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "可见输出 007，未提供生成过程。",
+      "new": "可见输出 7，未提供生成过程。",
+      "basis": "原始站点标识和转换前后的值均未提供，不能定位哪一侧改变了字符。",
+      "old_verdict": "missing-evidence",
+      "new_verdict": "missing-evidence"
+    },
+    "null_blank": {
+      "design": "本行两侧都有非空值。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "007 为非空值。",
+      "new": "7 为非空值。",
+      "basis": "空值及空串处理不参与本行判定。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant"
+    },
+    "representation": {
+      "design": "rules.json §2 要求站点标识逐字符比较。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "文件中的字符为 007。",
+      "new": "文件中的字符为 7。",
+      "basis": "按 §2，007 和 7 字符长度不同，应判为值差异。该条款未指定该行的权威站点值，无法据此归责。",
+      "old_verdict": "missing-evidence",
+      "new_verdict": "missing-evidence"
+    },
+    "code_mapping": {
+      "design": "已给规则未要求映射。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "可见输出 007。",
+      "new": "可见输出 7。",
+      "basis": "判定两值相等与否只需应用该字段的比较规则。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant"
+    },
+    "exceptions": {
+      "design": "已给条款未列出适用于本行的例外。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "该行给出明确的非空值。",
+      "new": "该行给出明确的非空值。",
+      "basis": "按所给通用条款即可判别本行差异。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant"
+    },
+    "split_changes": {
+      "design": "基准规则只约定字段比较方式。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "旧侧拆分不在本项范围内。",
+      "new": "仅可见最终输出 7。",
+      "basis": "材料没有拆分设计、日志或中间值，无法核对新侧拆分是否影响输出。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "missing-evidence"
+    }
+  },
+  "hypotheses": [
+    {
+      "cause": "某一侧可能将站点标识按整数读写，或在格式化时补了前导零。",
+      "evidence": "同一键下最终值分别为 007、7。§2 将前导零计入比较。",
+      "uncertainty": "两份输出都不能证明权威站点值，也不能证明任一侧做过推测中的转换。",
+      "next_check": "先取得 sample-1 的权威站点原值，再核对两侧转换前后的字段值及新侧拆分设计。"
+    }
+  ],
+  "next_owner": "evidence-owner",
+  "summary": "站点按 §2 逐字符比较，007 与 7 是值差异。缺少权威站点原值及中间记录，暂不能判断哪一侧错误。"
+}

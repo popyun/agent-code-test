@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from compare import context_digest
+from compare import classify, context_digest, valid_field_rule
 
 ASPECTS = {
     "output_scope", "row_selection", "transformation", "null_blank",
@@ -20,6 +20,18 @@ def has_text(record, *keys):
     return isinstance(record, dict) and all(
         isinstance(record.get(key), str) and record[key].strip() for key in keys
     )
+
+
+def checked_class(fact):
+    old, new, rule = fact["old"], fact["new"], fact["rule"]
+    if valid_field_rule(rule) and isinstance(old, str) and isinstance(new, str):
+        return classify(old, new, rule["kind"])
+    if (fact["field"] == "@row" and isinstance(rule, dict) and rule.get("kind") == "presence"
+            and has_text(rule, "source") and (old is None) != (new is None)):
+        present = new if old is None else old
+        if isinstance(present, dict) and present.get("id") == fact["id"]:
+            return "row-presence"
+    raise ValueError(f"{fact['id']} / {fact['field']}: invalid comparison values or rule")
 
 
 def select_facts(path, requested):
@@ -38,6 +50,8 @@ def select_facts(path, requested):
         context = {name: fact[name] for name in ("id", "field", "old", "new", "rule")}
         if digest != context_digest(context) or key in by_key or digest in digests:
             raise ValueError(f"{key}: invalid digest or duplicate fact")
+        if fact.get("class") != checked_class(fact):
+            raise ValueError(f"{key}: classification disagrees with the comparison rule")
         by_key[key] = fact
         digests.add(digest)
     if requested:

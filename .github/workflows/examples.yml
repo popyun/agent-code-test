@@ -19,7 +19,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Check packet, static inspection and comparison examples
-        run: python3 examples/test_examples.py
+        run: |
+          python3 examples/test_examples.py
+          python3 examples/cobol-offline-tests/test_execution_gates.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

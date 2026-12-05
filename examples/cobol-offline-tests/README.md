@@ -4,9 +4,10 @@
 
 ```sh
 python3 packet.py prepare packet-v1
+python3 packet.py check packet-v1
 ```
 
-每个 READY 用例的 `.in` 恰好六字节，不含记录分隔符。这个示例约定输出为 ASCII 字节，输出站点时以 LF 结束，零条时仍要存在一个空输出文件。对接真实执行环境时按正式文件协议调整，将该运行和构建版本记入交接记录。
+交接前的 `check` 核对当前用例定义、清单及落盘字节，发现混入其他用例或 HELD 用例的测试文件会返回 2。再按设计独立读回字段和预期。每个 READY 用例的 `.in` 恰好六字节，不含记录分隔符。这个示例约定输出为 ASCII 字节，输出站点时以 LF 结束，零条时仍要存在一个空输出文件。对接真实执行环境时按正式文件协议调整，将该运行和构建版本记入交接记录。
 
 执行人员为每个 READY 编号回传 `编号.rc`（十进制业务返回码）和 `编号.out`（实际输出字节），放在同一个结果目录。以下命令检查资料是否仍属当前版本，并比较回传结果：
 
@@ -16,4 +17,4 @@ python3 packet.py verify packet-v1 returned-results
 
 程序用 0 表示已执行用例全部匹配，1 表示业务返回码或输出不符，2 表示资料或回执不完整等控制故障。HELD 显示为 NOT_RUN。公开例子覆盖文件和返回码；接入业务系统后另需按原型约定验证日志基准、负例及预期故障证据。
 
-[加载 Agent、逐步提示词与验收条件](AGENT-WORKFLOW.md) · [原案例](../../docs/cases/cobol-offline-tests.md) · [COBOL 交接链路](../../docs/validation/cobol.md) · [附件用途与公开对应物](materials.md)
+[加载 Agent、逐步提示词与验收条件](AGENT-WORKFLOW.md) · [原案例](../../docs/cases/cobol-offline-tests.md) · [COBOL 交接链路](../../docs/validation/cobol.md) · [附件用途与公开对应物](materials.md) · [启动、故障与恢复实跑记录](RUN-VALIDATION.md)

@@ -15,3 +15,5 @@ mvn -B clean verify -Pcoverage
 该示例的覆盖率 profile 使用公开的 JaCoCo 插件，通过 verify 阶段生成报告。原型使用专用的测量源码转换与报告工具，两者的输入和结果文件不能混用。公开 POM 提供可移植的起点，原型的 SpotBugs 分析、二进制数据转换及外部作业框架接入见案例说明。
 
 [加载 Agent、逐步提示词与验收条件](AGENT-WORKFLOW.md) · [案例及十五步顺序](../../docs/cases/java-batch.md) · [原型编译与验证](../../docs/validation/java.md) · [附件用途与公开对应物](materials.md)
+
+[查看正常启动、边界失败与恢复的实跑记录](RUN-VALIDATION.md)

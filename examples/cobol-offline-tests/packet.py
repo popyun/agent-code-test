@@ -14,8 +14,8 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def plan():
-    cases = json.loads(SPEC.read_text(encoding="utf-8"))
+def plan(spec_bytes):
+    cases = json.loads(spec_bytes)
     files = {}
     ids = set()
     for case in cases:
@@ -36,7 +36,8 @@ def plan():
 
 
 def prepare(target):
-    cases, files = plan()
+    spec_bytes = SPEC.read_bytes()
+    cases, files = plan(spec_bytes)
     if target.exists():
         raise ValueError("Choose a new packet directory")
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
@@ -46,7 +47,7 @@ def prepare(target):
             (staged / name).write_bytes(data)
             if (staged / name).read_bytes() != data:
                 raise OSError(f"Could not verify {name}")
-        manifest = {"spec": digest(SPEC.read_bytes()),
+        manifest = {"spec": digest(spec_bytes),
                     "files": {name: digest(data) for name, data in files.items()}}
         (staged / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         staged.rename(target)
@@ -54,14 +55,32 @@ def prepare(target):
     return 0
 
 
-def verify(packet, results):
-    cases, files = plan()
+def case_paths(directory, suffixes):
+    return (path for path in sorted(directory.iterdir())
+            if path.suffix in suffixes and re.fullmatch(r"C-\d+", path.stem))
+
+
+def checked_packet(packet):
+    spec_bytes = SPEC.read_bytes()
+    cases, files = plan(spec_bytes)
     manifest = json.loads((packet / "manifest.json").read_text(encoding="utf-8"))
-    if manifest.get("spec") != digest(SPEC.read_bytes()):
+    if not isinstance(manifest, dict) or manifest.get("spec") != digest(spec_bytes):
         raise ValueError("Packet belongs to a different case specification")
     hashes = {name: digest(data) for name, data in files.items()}
     if manifest.get("files") != hashes or any((packet / n).read_bytes() != b for n, b in files.items()):
         raise ValueError("Packet changed after preparation")
+    for path in case_paths(packet, {".in", ".expected"}):
+        if path.name not in files:
+            raise ValueError(f"{path.name}: case file outside this packet's READY cases")
+    return cases, files
+
+
+def verify(packet, results):
+    cases, files = checked_packet(packet)
+    ready = {case["id"] for case in cases if case["status"] == "READY"}
+    for path in case_paths(results, {".rc", ".out", ".stderr"}):
+        if path.stem not in ready:
+            raise ValueError(f"{path.name}: receipt outside this packet's READY cases")
     failed = False
     for case in cases:
         ident = case["id"]
@@ -80,6 +99,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
     modes.add_parser("prepare").add_argument("packet", type=Path)
+    modes.add_parser("check", help="verify a saved packet before handoff").add_argument("packet", type=Path)
     result = modes.add_parser("verify")
     result.add_argument("packet", type=Path)
     result.add_argument("results", type=Path)
@@ -87,6 +107,10 @@ def main():
     try:
         if args.mode == "prepare":
             return prepare(args.packet)
+        if args.mode == "check":
+            cases, files = checked_packet(args.packet)
+            print(f"Checked {len(files)} data files; {sum(c['status'] == 'HELD' for c in cases)} held")
+            return 0
         return verify(args.packet, args.results)
     except (OSError, ValueError, KeyError) as error:
         print(error, file=sys.stderr)
