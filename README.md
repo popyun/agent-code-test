@@ -1,29 +1,31 @@
 # Agent Code & Test
 
-**Agent 代码生成与测试助手：让生成、检查、测试和修正有明确的依据与边界。**
+[English](README.en.md) · [项目短稿 / Project brief](docs/project-brief.md) · [产品需求](docs/product-requirements.zh-CN.md) · [架构](docs/architecture.md)
 
-[English](README.en.md) · [产品需求](docs/product-requirements.zh-CN.md) · [架构](docs/architecture.md) · [迭代记录](CHANGELOG.md) · [验证说明](docs/verification.md)
+**四套可在 Codex 中运行的 Agent 工作流，用于 Java 与 COBOL 批处理开发、离线测试交接和新旧系统输出核对。** 每套都有角色定义、分步提示词、实际工具命令及失败后的恢复位置。公开代码为独立重写版，样例全部使用合成数据。[启动提示词](#在-codex-里直接运行四个-agent) · [通用设计模板](docs/templates/agent-design.md) · [来源说明](docs/provenance.md)
 
-Agent Code & Test 探索怎样把 AI 辅助代码生成组织成可审查、可追溯的工程流程：从需求与规则出发生成候选代码，使用真实工具检查，再以独立确认的预期验证实际行为。源码修正、依赖变化和任务恢复都不能沿用过期的“通过”结论。
+旧系统输出 `007`，新系统输出 `7`，该不该报错？数量按数值比较，站点编号按字符比较，两列的结论不同。差异分析 Agent 据此派出两项调查。只重跑站点时，原批数量候选的 SHA-256 在重跑前后相同。工具负责核对值、字节和文件摘要，模型负责解释还要取哪些证据才能判断原因。[整批派工与单行复验记录](examples/result-differences/RUN-VALIDATION.md)
 
-**当前阶段：产品规格 2.2 + 可运行的逻辑参考模型。** 仓库已经包含完整的需求、阶段契约、风险处理与离线验证模型；模型使用合成状态检查门槛逻辑。真实模型服务接入、执行器、权限隔离及项目构建与测试适配器仍待实现。
+## 四个 Agent 已验证什么
 
-## 脱敏实践案例与设计模板
+| 工作流 | 在公开样例上实际观察到的结果 | 证据 |
+| --- | --- | --- |
+| [Java 批处理](docs/cases/java-batch.md) | 用 JDK 8 和 Maven 整体编译。本次产物处理阈值上下及恰好等于阈值的三笔输入，费用均符合事先独立算出的预期。3 个 JUnit 测试通过，JaCoCo 记录 8/13 行、5/8 分支。 | [十五步实跑与边界错误恢复](examples/java-batch/RUN-VALIDATION.md) |
+| [COBOL 源码生成](docs/cases/cobol-generation.md) | 核对六字节记录与 COPY 布局。本机缺少编译器后，使用 Docker 中的 GnuCOBOL 编译本轮候选。输入 `AA001Y`，输出为 `41 41 0a`，与预期逐字节相等。正式目标机仍待回执。 | [静态检查、编译与执行](examples/cobol-generation/RUN-VALIDATION.md) |
+| [COBOL 离线测试交接](docs/cases/cobol-offline-tests.md) | 4 条用例中 3 条就绪，1 条因空白状态规则未定而保留。独立读回 6 个物理文件，确认两个预期输出文件存在且为零字节。准备包与执行方回传的实绩分别验收。 | [准备包与回执核验](examples/cobol-offline-tests/RUN-VALIDATION.md) |
+| [新旧结果差异分析](docs/cases/result-differences.md) | 两个子 Agent 分别调查数量和站点。在另一次对话中只重跑 `sample-1/site`；新修订只有站点候选，原批两份候选摘要均保持一致。 | [派工记录、三个候选与复核命令](examples/result-differences/RUN-VALIDATION.md) |
 
-新项目可以复制[通用 Agent 设计模板](docs/templates/agent-design.md)，先填写交付物和验收例，再按场景选用构建、离线交接或差异分析。以下案例用合成规则和数据说明设计取舍。仓库可复现的检查范围见[验证说明](docs/verification.md)。
+### 用 Python 复核一次单行重跑
 
-| 案例 | 读者可以从中解决的问题 |
-| --- | --- |
-| [Java 批处理生成与测试](docs/cases/java-batch.md) | 如何从规则独立算出预期，并用本次构建产物验证批处理输出？ |
-| [COBOL 代码生成](docs/cases/cobol-generation.md) | 如何发现字段布局错位，并确定共享 COPY 修改后要重编哪些程序？ |
-| [COBOL 离线测试资料生成](docs/cases/cobol-offline-tests.md) | 如何交付可在另一套环境执行的用例、输入与预期文件？ |
-| [新旧系统执行结果差异分析](docs/cases/result-differences.md) | 相同的前导零差异，怎样区分数值格式变化与标识被改变？ |
+在仓库根目录打开终端，用 Python 3.10 或更新版本运行。以下命令读取已提交的事实和候选，无需模型账号。
 
-需要制定工程验收步骤时，分别参阅 [Java 整体构建与作业验证](docs/validation/java.md)和 [COBOL 本地检查与目标环境验证](docs/validation/cobol.md)。
+```sh
+cd examples/result-differences
+python3 check_reviews.py validation/readme-codex/facts.json validation/readme-codex/reviews
+python3 check_reviews.py validation/readme-codex/facts.json validation/readme-codex/revision-01/reviews --row sample-1 site
+```
 
-直接开发可从[四个项目的 Agent 与逐步提示词索引](examples/README.md)进入。各项目手册附可加载的角色定义、启动指令、工具命令、通过条件和失败后的恢复位置：[Java 十五步](examples/java-batch/AGENT-WORKFLOW.md)、[COBOL 源码生成](examples/cobol-generation/AGENT-WORKFLOW.md)、[COBOL 离线测试](examples/cobol-offline-tests/AGENT-WORKFLOW.md)、[差异分析与指定行重做](examples/result-differences/AGENT-WORKFLOW.md)。每个目录同时保留可运行的合成示例和附件用途对照。
-
-四个项目各有一份[从启动提示词到失败恢复的实跑记录](examples/README.md#在新项目里使用)，可以对照正常与故障回执检查自己的工具接入。
+第一条校验检查 2 行，第二条检查 1 行，退出码均为 0。删去第二条的 `--row sample-1 site` 再运行，工具会返回 1，并指出缺少 `quantity`。想让模型重新调查，可从下面的 Codex 提示词开始。迁移到自己的项目时，按语言选用 [Java 整体构建与作业验证](docs/validation/java.md)或 [COBOL 构建与执行交接](docs/validation/cobol.md)。[四套执行手册](examples/README.md)
 
 ## 在 Codex 里直接运行四个 Agent
 
@@ -113,19 +115,11 @@ C-04 保留为 HELD。
 
 本项目把这些问题转成具体的输入、证据、权限、状态和验收契约。它面向希望建立可信 AI 编程流程的开发者、测试人员及工程负责人。
 
-## 功能与当前状态
+## 实现范围与下一步
 
-| 能力 | 设计内容 | 当前状态 |
-| --- | --- | --- |
-| 需求准备 | 固定原始需求版本，关联关键条件、字段映射和来源位置 | 已形成规格 |
-| 候选代码生产 | 根据模板、接口和规则生成代码；保留歧义及修正提案 | 已形成规格，生成服务待接入 |
-| 工程检查 | 基础规则、真实构建或项目工程检查、静态检查、需求差分分别判断 | 已形成契约，工具适配待实现 |
-| 测试准备 | 生成测试资料，关联关键需求与行为断言，避免只核对用例编号 | 已形成规格 |
-| 实际验证 | 独立预期、数据与驱动核验、真实执行、失败分析和可选覆盖分析 | 已形成规格，真实项目验收未运行 |
-| 执行治理 | 权限边界、修订身份、提交恢复、有限预算、变更失效 | 规格已定义；部分门槛有抽象模型 |
-| 逻辑检查 | 正反例、门槛真值表、有界状态迁移 | 可运行，结果可复现 |
+公开样例可在 Codex 中调用 Maven、JUnit、JaCoCo、GnuCOBOL 和 Python 检查器。GitHub Actions 另行运行 [Java 与 COBOL 样例](.github/workflows/examples.yml)以及[文档与逻辑模型检查](.github/workflows/verify.yml)。规格 2.2 定义了生产执行器、权限隔离和持久化恢复的要求；这些通用组件仍在设计阶段。当前可运行的参考模型用合成状态检查证据失效、预算和恢复规则。[架构](docs/architecture.md) · [验证范围](docs/verification.md)
 
-“已形成规格”表示要求写清楚，不表示对应运行能力已经实现。参考模型中的角色和证据是抽象输入，不能代替真实权限、构建日志或业务确认。
+**计划中的 Grok API 实验**将从两列差异入手。给 Grok 与现有 Codex 基线相同的合成输入、字段规则和工具接口，检查它能否正确选择调查范围、识别缺失证据并只重跑指定行。记录工具参数、校验退出码、重试次数和 token 用量。Grok 实验尚待执行。[双语项目短稿与评测计划](docs/project-brief.md)
 
 ## 工作流程
 
@@ -188,9 +182,9 @@ python3 -m reference.gate_model --output artifacts/gate-checks.json
 
 仓库以2.2规格作为首次公开基线。上述版本记录的是方案迭代，完整变更理由见[CHANGELOG](CHANGELOG.md)，不是对历史运行版本的发布承诺。
 
-## 下一步
+## 生产执行器路线图
 
-优先实现单项目执行器、不可变输入与产物记录、真实工程检查适配、独立样例及恢复验证；之后才评估测试生成、驱动、调度和覆盖分析的进一步自动化。[路线图](docs/roadmap.md)给出进入下一步所需的证据。
+生产化的下一步是把单项目执行器接入真实工程，为输入、构建产物和恢复记录保留可核验的版本，再用独立用例验收。[路线图](docs/roadmap.md)
 
 ## 贡献与许可
 

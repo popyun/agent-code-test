@@ -1,23 +1,31 @@
 # Agent Code & Test
 
-**A specification and reference model for agent-assisted code generation, testing, and controlled repair.**
+[中文](README.md) · [Portfolio and API credit proposal](docs/project-brief.md) · [Product requirements](docs/product-requirements.en.md) · [Architecture](docs/architecture.md)
 
-[中文](README.md) · [Product requirements](docs/product-requirements.en.md) · [Architecture](docs/architecture.md) · [Design history](CHANGELOG.md) · [Verification](docs/verification.md)
+**Four runnable Codex workflows for Java and COBOL batch development, offline test handoff, and reconciliation of legacy and replacement system outputs.** Each workflow defines the agent’s role, step prompts, tool commands, acceptance criteria, and recovery point. The public implementations are independent rewrites with synthetic data. [Five tested launch prompts (Chinese)](README.md#在-codex-里直接运行四个-agent) · [Reusable design template](docs/templates/agent-design.md) · [Provenance](docs/provenance.md)
 
-Agent Code & Test explores how to turn AI-assisted programming into a reviewable engineering workflow. Start from requirements and approved rules, generate candidate code, check it with real tools, and validate behavior against independently confirmed expectations. Repairs, dependency changes, and resumed tasks must not inherit stale success claims.
+Should a change from `007` to `7` fail a migration check? In the sample, the quantity is numerically equal, while the site identifier has changed. The coordinator dispatched a separate investigation for each field. When asked to revisit the site, it preserved the original quantity review byte for byte. The comparison tool establishes what changed. The agent explains which records would distinguish a change in the source data from a conversion during processing. [Batch and single-row run record](examples/result-differences/RUN-VALIDATION.md)
 
-**Current stage: specification 2.2 and an executable logic reference model.** This repository includes requirements, stage contracts, risk controls, and an offline gate model using synthetic states. Model-provider integration, a production executor, filesystem isolation, and real project build/test adapters are planned work.
+## What the four workflows demonstrated
 
-## Practice cases and design template
+| Workflow | Observed on the public fixtures | Evidence |
+| --- | --- | --- |
+| [Java batch](docs/cases/java-batch.md) | Built the whole Maven project on JDK 8. The resulting class produced the independently calculated fee for all three amounts below, at, and above the threshold. All 3 JUnit tests passed. JaCoCo recorded 8/13 lines and 5/8 branches. | [15-step run and boundary-error recovery](examples/java-batch/RUN-VALIDATION.md) |
+| [COBOL source generation](docs/cases/cobol-generation.md) | Checked a six-byte record against its COPY layout. When the host lacked a compiler, GnuCOBOL in Docker built the current candidate. Input `AA001Y` produced exactly `41 41 0a`. Verification on the intended deployment system is pending. | [Static checks, compile and execution](examples/cobol-generation/RUN-VALIDATION.md) |
+| [Offline COBOL test handoff](docs/cases/cobol-offline-tests.md) | Prepared 3 cases and held 1 because the rule for a blank status was unresolved. Read back all 6 data files and confirmed that two expected outputs existed and were empty. A separate step checks the execution team's returned files. | [Packet preparation and receipt checks](examples/cobol-offline-tests/RUN-VALIDATION.md) |
+| [Output reconciliation](docs/cases/result-differences.md) | Two subagents investigated quantity and site. A fresh conversation reran only `sample-1/site`. The revision contained one review, and both original reviews retained their SHA-256 hashes. | [Dispatch, review files and replay commands](examples/result-differences/RUN-VALIDATION.md) |
 
-The following guides are in Chinese. The cases use synthetic examples to explain design and acceptance decisions.
+### Replay the single-row check
 
-- [Java batch generation and testing](docs/cases/java-batch.md) and its [build and verification workflow](docs/validation/java.md)
-- [COBOL source generation](docs/cases/cobol-generation.md), [offline test preparation](docs/cases/cobol-offline-tests.md), and the [target-environment verification workflow](docs/validation/cobol.md)
-- [Investigating differences between system outputs](docs/cases/result-differences.md)
-- [Reusable Agent design template](docs/templates/agent-design.md)
+From the repository root, use Python 3.10 or later. These commands check the committed facts and reviews locally. No model account is required.
 
-Each case has a separate, independently written starter: [Java batch](examples/java-batch/README.md), [COBOL generation](examples/cobol-generation/README.md), [offline test packets](examples/cobol-offline-tests/README.md), and [output comparison](examples/result-differences/README.md). The material inventories map each original attachment's role to a public example, a description, or a private-only entry.
+```sh
+cd examples/result-differences
+python3 check_reviews.py validation/readme-codex/facts.json validation/readme-codex/reviews
+python3 check_reviews.py validation/readme-codex/facts.json validation/readme-codex/revision-01/reviews --row sample-1 site
+```
+
+The first check covers two rows and the second covers one. Both exit with 0. Remove `--row sample-1 site` from the second command and the checker exits with 1, reporting the missing quantity review. To start a fresh investigation, open the repository root in Codex and paste one of the five original prompts. The prompts and detailed run logs are in Chinese. [Launch prompts](README.md#在-codex-里直接运行四个-agent) · [Project manuals](examples/README.md) · [Java build workflow](docs/validation/java.md) · [COBOL build and handoff](docs/validation/cobol.md)
 
 ## The problem
 
@@ -25,19 +33,11 @@ Generated code is only part of delivery. Code and test expectations can inherit 
 
 The project translates these problems into explicit contracts for inputs, evidence, permissions, state, and acceptance. It is intended for developers, testers, and engineering owners designing trustworthy AI programming workflows.
 
-## Capabilities and status
+## Implementation scope and next experiment
 
-| Capability | Defined behavior | Current status |
-| --- | --- | --- |
-| Requirement preparation | Freeze authoritative inputs and locate key conditions, mappings, and source evidence | Documented specification |
-| Candidate production | Generate from templates, interfaces, and rules; preserve uncertainty and repair proposals | Specified; generation integration planned |
-| Engineering checks | Separate format checks, actual build or project validation, static checks, and requirement comparison | Contracts documented; adapters planned |
-| Test preparation | Associate critical requirements with behavior assertions and trace test cases back to their sources | Documented specification |
-| Actual validation | Independent expectations, input/driver checks, real execution, failure analysis, and optional coverage analysis | Specified; real project acceptance not run |
-| Execution controls | Permission boundaries, revision identity, committed evidence, bounded retries, recovery, and invalidation | Specified; selected gates represented in the abstract model |
-| Logic checks | Positive and negative cases, a gate truth table, and bounded state transitions | Executable and reproducible |
+The public workflows run Maven, JUnit, JaCoCo, GnuCOBOL and Python checkers from Codex. GitHub Actions also runs the [Java and COBOL fixtures](.github/workflows/examples.yml) and [documentation and reference-model checks](.github/workflows/verify.yml). Specification 2.2 defines requirements for a production executor, permission isolation and durable recovery. Those general-purpose components remain design work. The executable reference model exercises invalidation, budgets and recovery using synthetic states. [Architecture](docs/architecture.md) · [Verification scope](docs/verification.md)
 
-Documented requirements are not implemented runtime features. The reference model treats roles and tool evidence as abstract inputs; it cannot establish actual isolation, real build provenance, or the truth of a business expectation.
+**Proposed Grok API experiment.** Start with the two-field comparison. Give Grok the same synthetic inputs, field rules and tool contracts as the Codex baseline. Check which fields it investigates, whether it identifies missing evidence and whether a targeted retry touches only the requested field. Record tool arguments, exit codes, retries and token usage. The Grok evaluation is pending. [Bilingual project brief and evaluation plan](docs/project-brief.md)
 
 ## Workflow
 
@@ -100,9 +100,9 @@ The current baseline contains 46 targeted assertions, 1,024 gate combinations, a
 
 Specification 2.2 is the initial public baseline. Earlier entries describe design iterations, not historical runtime releases. See [CHANGELOG](CHANGELOG.md) for the reasoning behind each change.
 
-## Next steps
+## Production executor roadmap
 
-Implement a small project executor, immutable input and artifact records, an actual engineering adapter, independent cases, and recovery validation. Automate data generation, drivers, scheduling, and coverage only after measuring the complete cost and benefit. The [roadmap](docs/roadmap.md) defines evidence required to advance.
+The next production milestone is to connect an executor to one real project, bind inputs, build artifacts and recovery records to verifiable revisions, and test the result with independent cases. [Roadmap](docs/roadmap.md)
 
 ## Contributing and license
 
