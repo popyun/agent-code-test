@@ -10,4 +10,4 @@ python3 compare.py old.csv new.csv rules.json
 
 摘要只能支持其覆盖的输入。未来增加模型判断缓存时还应绑定设计摘录、提示词、模型和校验规则版本。多轮归档、工作簿生成与人工确认流程见原型案例。
 
-[原案例](../../docs/cases/result-differences.md) · [附件用途与公开对应物](materials.md)
+[加载 Agent、逐步提示词与验收条件](AGENT-WORKFLOW.md) · [原案例](../../docs/cases/result-differences.md) · [附件用途与公开对应物](materials.md)

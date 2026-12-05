@@ -51,6 +51,60 @@ class ExampleTests(unittest.TestCase):
             (packet / "C-02.expected").write_bytes(b"unexpected")
             self.assertEqual(run(group, "packet.py", "verify", packet, work).returncode, 2)
 
+    def test_agent_entrypoints(self):
+        for group in ("java-batch", "cobol-generation", "cobol-offline-tests", "result-differences"):
+            project = EXAMPLES / group
+            workflow = (project / "AGENT-WORKFLOW.md").read_text(encoding="utf-8")
+            agents = {p.name.removesuffix(".agent.md") for p in
+                      (project / ".github" / "agents").glob("*.agent.md")}
+            self.assertTrue(agents)
+            launchers = list((project / ".github" / "prompts").glob("*.prompt.md"))
+            self.assertTrue(launchers)
+            for path in launchers:
+                config = path.read_text(encoding="utf-8").split("---", 2)[1].splitlines()
+                agent = next(line.split(": ", 1)[1] for line in config if line.startswith("agent: "))
+                self.assertIn(agent, agents)
+                self.assertIn(path.name, workflow)
+            for path in (project / "prompts").glob("*.md"):
+                self.assertIn("prompts/" + path.name, workflow)
+                prompt = path.read_text(encoding="utf-8")
+                for label in ("输入", "工具与操作", "交付", "通过条件", "失败或资料不足"):
+                    self.assertIn(f"**{label}**", prompt, path.name)
+
+    def test_row_review_scope_and_failures(self):
+        group = "result-differences"
+        root = EXAMPLES / group
+        result = run(group, "compare.py", root / "old.csv", root / "new.csv", root / "rules.json")
+        self.assertEqual(result.returncode, 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            facts = work / "facts.json"
+            facts.write_text(result.stdout, encoding="utf-8")
+            review = json.loads((root / "review-example.json").read_text(encoding="utf-8"))
+            candidate = work / (review["context_digest"] + ".json")
+
+            def check(*selector):
+                return run(group, "check_reviews.py", facts, work, *selector)
+
+            site = ("--row", "sample-1", "site")
+            candidate.write_text(json.dumps(review), encoding="utf-8")
+            self.assertEqual(check(*site).returncode, 0)
+            full = check()
+            self.assertEqual(full.returncode, 1)
+            self.assertIn("quantity: missing review", full.stdout)
+            self.assertEqual(check("--row", "unknown", "site").returncode, 2)
+
+            for invalid in ({"context_digest": "stale"}, {"observations": {}},
+                            {"hypotheses": []}, {"next_owner": "old-system"}):
+                with self.subTest(invalid=invalid):
+                    candidate.write_text(json.dumps({**review, **invalid}), encoding="utf-8")
+                    self.assertEqual(check(*site).returncode, 1)
+
+            rows = json.loads(result.stdout)
+            rows[1]["new"] = "changed after comparison"
+            facts.write_text(json.dumps(rows), encoding="utf-8")
+            self.assertEqual(check(*site).returncode, 2)
+
     def test_comparison_rules(self):
         group = "result-differences"
         root = EXAMPLES / group

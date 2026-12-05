@@ -16,4 +16,4 @@ python3 packet.py verify packet-v1 returned-results
 
 程序用 0 表示已执行用例全部匹配，1 表示业务返回码或输出不符，2 表示资料或回执不完整等控制故障。HELD 显示为 NOT_RUN。公开例子覆盖文件和返回码；接入业务系统后另需按原型约定验证日志基准、负例及预期故障证据。
 
-[原案例](../../docs/cases/cobol-offline-tests.md) · [COBOL 交接链路](../../docs/validation/cobol.md) · [附件用途与公开对应物](materials.md)
+[加载 Agent、逐步提示词与验收条件](AGENT-WORKFLOW.md) · [原案例](../../docs/cases/cobol-offline-tests.md) · [COBOL 交接链路](../../docs/validation/cobol.md) · [附件用途与公开对应物](materials.md)

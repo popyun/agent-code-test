@@ -1,0 +1,89 @@
+{
+  "id": "sample-1",
+  "field": "site",
+  "context_digest": "d6135a50760995835a21e08f34eebaf38af76b72fd0e567acefcad775f43171e",
+  "observations": {
+    "output_scope": {
+      "old": "存在 sample-1，含 site 列",
+      "new": "同键同列存在",
+      "basis": "old.csv 和 new.csv 的表头与 sample-1",
+      "design": "样例未规定全批应输出哪些记录",
+      "old_verdict": "missing-evidence",
+      "new_design": "材料清单未含新侧拆分设计",
+      "new_verdict": "missing-evidence"
+    },
+    "row_selection": {
+      "old": "已选中 sample-1",
+      "new": "同一键被选中；筛选过程未知",
+      "basis": "两侧 CSV；未提供抽取条件",
+      "design": "样例未提供两侧抽取策略",
+      "old_verdict": "irrelevant",
+      "new_design": "材料清单未含新侧拆分设计",
+      "new_verdict": "irrelevant"
+    },
+    "transformation": {
+      "old": "可见值为 007",
+      "new": "可见值为 7；转换点未知",
+      "basis": "old.csv 与 new.csv 的 site 原值",
+      "design": "按字符比较，未提供业务字段的来源与变换规定",
+      "old_verdict": "missing-evidence",
+      "new_design": "材料清单未含新侧拆分设计",
+      "new_verdict": "missing-evidence"
+    },
+    "null_blank": {
+      "old": "非空值",
+      "new": "非空值",
+      "basis": "两侧 site 字段原值",
+      "design": "本行两侧均非空",
+      "old_verdict": "irrelevant",
+      "new_design": "材料清单未含新侧拆分设计",
+      "new_verdict": "irrelevant"
+    },
+    "representation": {
+      "old": "三字符，含两个前导零",
+      "new": "单字符 7",
+      "basis": "rules.json 的 site 条款要求按字符比较",
+      "design": "站点标识按字符逐位比较；本条未指定哪一侧是源值",
+      "old_verdict": "missing-evidence",
+      "new_design": "材料清单未含新侧拆分设计",
+      "new_verdict": "missing-evidence"
+    },
+    "code_mapping": {
+      "old": "未提供代码表",
+      "new": "未提供代码表",
+      "basis": "本次材料只包含两侧输出和字段比较规则",
+      "design": "本次未提供映射规则",
+      "old_verdict": "irrelevant",
+      "new_design": "材料清单未含新侧拆分设计",
+      "new_verdict": "irrelevant"
+    },
+    "exceptions": {
+      "old": "未见适用于本行的例外",
+      "new": "未见适用于本行的例外",
+      "basis": "rules.json 的 site 规则没有登记例外",
+      "design": "字段政策中没有例外",
+      "old_verdict": "irrelevant",
+      "new_design": "材料清单未含新侧拆分设计",
+      "new_verdict": "irrelevant"
+    },
+    "split_changes": {
+      "old": "本角度只评估新设计",
+      "new": "缺少拆分设计，无法比较条款",
+      "basis": "rules.json 的 site 条款可见，未提供对应的拆分设计位置",
+      "design": "核对基准条款在新系统拆分设计中的表达",
+      "old_verdict": "irrelevant",
+      "new_design": "材料清单未含新侧拆分设计",
+      "new_verdict": "missing-evidence"
+    }
+  },
+  "hypotheses": [
+    {
+      "cause": "站点可能在生成新输出时经过了数值转换。",
+      "evidence": "旧值 007、新值 7；两个文本可表示同一数值。",
+      "uncertainty": "缺少中间类型和原始输入，无法区分转换和上游供数变化。",
+      "next_check": "查相同键的新侧入口原值与输出前的字段类型，定位第一次丢失前导零的步骤。"
+    }
+  ],
+  "summary": "按站点条款逐字符比较，两侧不同。数值转换是待查原因，先核对新侧入口原值和输出字段类型。",
+  "next_owner": "evidence-owner"
+}

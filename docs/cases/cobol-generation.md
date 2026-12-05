@@ -29,4 +29,4 @@
 
 设计来源、字段布局和使用该 COPY 的程序清单值得保留。它们既能定位生成错误，也能确定修改后的重验范围。这个示例可手工核对布局；目标机编译和运行结果需由接收环境回传。[COBOL 验证链路](../validation/cobol.md) · [配套离线测试案例](cobol-offline-tests.md)
 
-**开发参考**　[COBOL 源码生成独立重写示例](../../examples/cobol-generation/README.md) · [原附件用途对照](../../examples/cobol-generation/materials.md)
+**开发参考**　[COBOL 源码生成独立重写示例](../../examples/cobol-generation/README.md) · [原附件用途对照](../../examples/cobol-generation/materials.md) · [角色、提示词与工具](../../examples/cobol-generation/AGENT-WORKFLOW.md)

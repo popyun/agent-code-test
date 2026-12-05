@@ -19,4 +19,4 @@ printf 'AA001Y\n' | ./demo
 
 按合成规则，标准输出应为一行 `AA`。修改 COPY 后，重新构建再运行同一输入。
 
-[原案例](../../docs/cases/cobol-generation.md) · [本地与目标环境验证](../../docs/validation/cobol.md) · [附件用途与公开对应物](materials.md)
+[加载 Agent、逐步提示词与验收条件](AGENT-WORKFLOW.md) · [原案例](../../docs/cases/cobol-generation.md) · [本地与目标环境验证](../../docs/validation/cobol.md) · [附件用途与公开对应物](materials.md)

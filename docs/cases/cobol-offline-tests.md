@@ -37,4 +37,4 @@
 
 保存“规则 → 用例 → 输入与预期”的对应关系，Excel 可以从同一份用例记录导出。交接时分别记录资料核对和程序执行状态。本页的合成记录可逐字核对，未提供目标机业务执行记录。[COBOL 验证链路](../validation/cobol.md) · [源码生成案例](cobol-generation.md)
 
-**开发参考**　[COBOL 离线测试资料独立重写示例](../../examples/cobol-offline-tests/README.md) · [原附件用途对照](../../examples/cobol-offline-tests/materials.md)
+**开发参考**　[COBOL 离线测试资料独立重写示例](../../examples/cobol-offline-tests/README.md) · [原附件用途对照](../../examples/cobol-offline-tests/materials.md) · [角色、提示词与工具](../../examples/cobol-offline-tests/AGENT-WORKFLOW.md)

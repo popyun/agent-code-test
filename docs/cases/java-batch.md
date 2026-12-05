@@ -35,4 +35,4 @@
 
 最值得保留的是“预期有独立出处”和“修复后用原输入重现”。小型作业可以把三条边界用例放进一张表。这里给出的是用例设计；仓库公开验证覆盖抽象参考模型，应用作业实跑需要相应工程、输入和运行记录。[Java 验证链路](../validation/java.md) · [仓库验证说明](../verification.md)
 
-**开发参考**　[Java 批处理独立重写示例](../../examples/java-batch/README.md) · [原附件用途对照](../../examples/java-batch/materials.md)
+**开发参考**　[Java 批处理独立重写示例](../../examples/java-batch/README.md) · [原附件用途对照](../../examples/java-batch/materials.md) · [角色、提示词与工具](../../examples/java-batch/AGENT-WORKFLOW.md)
