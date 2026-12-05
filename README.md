@@ -25,6 +25,88 @@ Agent Code & Test 探索怎样把 AI 辅助代码生成组织成可审查、可�
 
 四个项目各有一份[从启动提示词到失败恢复的实跑记录](examples/README.md#在新项目里使用)，可以对照正常与故障回执检查自己的工具接入。
 
+## 在 Codex 里直接运行四个 Agent
+
+在 Codex 中打开 `agent-code-test` 仓库根目录，按项目选一段，整段复制到聊天框发送即可。每段都用仓库自带的脱敏数据，并告诉 Codex 去哪里读角色、用哪个启动提示词、怎样验收。已有运行结果时使用新的输出目录，保留上次的日志和产物。
+
+### Java 批处理生成与测试
+
+```text
+进入 examples/java-batch。
+读取 .github/agents/java-batch.agent.md 和 .github/prompts/run-java-batch.prompt.md，以 java-batch 的身份按 AGENT-WORKFLOW.md 的 01–15 步逐步读取提示词并实际执行。
+用 fixtures/amounts.txt 中的 99.99、100.00、100.01 验证费用规则。
+运行作业前，从规则独立算出三笔预期，并与 fixtures/expected.txt 核对。
+检查 JDK 8 和 Maven，从工程根目录干净地整体编译。
+用本次生成的 class 运行 example.FeeBatch，逐行比较实际输出。
+保存比较结果后再运行 JUnit 和 JaCoCo。
+SpotBugs 列为本例范围外。
+交付实际命令、退出码、三笔对照、测试数量和覆盖率报告位置。
+遇到失败时保留现场，从手册中最早受影响的步骤恢复。
+缺工具的步骤写明待验证。
+```
+
+### COBOL 源码生成与编译
+
+```text
+进入 examples/cobol-generation。
+读取 .github/agents/cobol-builder.agent.md 和 .github/prompts/generate-cobol.prompt.md，以 cobol-builder 的身份按 AGENT-WORKFLOW.md 逐步执行。
+以 DEMO.cbl 和 ITEMREC.cpy 为样例，只在本次运行目录生成候选。
+按 01–06 核对六字节记录的站点、数量、状态和程序调用路径，对本次候选运行 check_source.py。
+列出实际检查范围、返回码和发现。
+接着执行 07 的公开构建示例。
+若有 cobc，用固定格式和本次 COPY 目录编译候选，向新生成的程序输入 AA001Y，核对输出是否为一行 AA。
+COPY 有改动时重编所有受影响的程序。
+分别报告静态检查、GnuCOBOL 编译与样例运行、正式目标机验证的结论及证据位置。
+缺编译器或目标机回执时，把相应项记为待验证。
+```
+
+### COBOL 离线测试资料准备
+
+```text
+进入 examples/cobol-offline-tests。
+读取 .github/agents/cobol-packet.agent.md 和 .github/prompts/prepare-cobol-tests.prompt.md，以 cobol-packet 的身份按 AGENT-WORKFLOW.md 的 01–07 步执行。
+本次只准备交给执行方的测试包。
+按设计和 COPY 复核 cases.json 的四条用例，先写下预期，再用 packet.py prepare 在新目录生成包，执行 packet.py check，并独立读回落盘字节。
+核对 C-01 输入六字节、预期为 AA 加 LF。
+C-02、C-03 的预期文件应存在且为零字节。
+C-04 保留为 HELD。
+交付包目录、用例确认报告和数据确认报告。
+列出 READY、HELD 及原因，写明本次业务执行数为 0，告诉执行方应回传哪些 .rc 和 .out 文件供第 08 步核验。
+```
+
+### 新旧结果差异分析（整批）
+
+```text
+进入 examples/result-differences。
+读取 .github/agents/diff-coordinator.agent.md 和 .github/prompts/analyze-differences.prompt.md，以 diff-coordinator 的身份按 AGENT-WORKFLOW.md 的 01–07 步实际执行。
+本次全量比较 old.csv、new.csv、rules.json。
+新建批次 artifacts/codex-01（已存在就换新编号），用 python3 compare.py old.csv new.csv rules.json 生成该批的 facts.json，候选写入该批的 reviews/。
+请实际使用 Codex 子 Agent 派工。
+让子 Agent 读取 .github/agents/diff-row.agent.md 和 prompts/04-investigate.md，分别调查 sample-1 的 quantity 和 site，每项只写所派行的候选。
+若当前会话无法委派，按步骤 03 输出可交给独立 Codex 对话的任务并停在待派工。
+等候选返回后，用 check_reviews.py 对该批 facts.json 和 reviews/ 做整批校验，报告两项的机械比较类别、原因还缺什么证据、实际派工和校验结果。
+最后给出本次批次路径，供单行重跑使用。
+```
+
+### 差异分析只重跑一行
+
+先完成上面的整批分析。下面使用首批路径 `artifacts/codex-01`；如果整批输出用了其他编号，把提示词里的批次路径换成实际路径。要重跑另一行，修改记录键、字段和重做原因。
+
+```text
+进入 examples/result-differences。
+读取 .github/agents/diff-coordinator.agent.md 和 .github/prompts/reanalyze-row.prompt.md，以 diff-coordinator 的身份从 prompts/08-rerun-row.md 开始。
+原批次为 artifacts/codex-01，记录键为 sample-1，字段为 site。
+只重跑这一行。
+上次还无法判断是否由新系统删掉站点前导零，这次请明确需要的两份证据，并给出一个能推翻该推断的观察。
+先核对原批 facts.json、reviews/ 和已有意见，保存原批所有候选文件的 SHA-256。
+保留原批，在其下新建 revision-01/reviews/（已有则换新修订号）。
+实际派一个 Codex 子 Agent，要求它读取 .github/agents/diff-row.agent.md 和 prompts/04-investigate.md，只写新修订中的 site 候选。
+若无法委派，返回该行的交接材料并标为待派工。
+收到候选后执行 python3 check_reviews.py artifacts/codex-01/facts.json artifacts/codex-01/revision-01/reviews --row sample-1 site，修订号随实际目录替换。
+报告退出码、该行结论及证据缺口，复核原批候选摘要，包括 quantity。
+确认新修订只有 site 的候选，验收范围写为该行。
+```
+
 ## 要解决的问题
 
 生成代码不等于完成交付。常见问题包括：代码和测试预期继承同一个需求误读；新代码失败后误用旧产物；提示词限制没有落实为工具权限；修正后复用旧测试结果；恢复任务时重置重试次数。
