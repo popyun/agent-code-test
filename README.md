@@ -23,6 +23,8 @@ Agent Code & Test 探索怎样把 AI 辅助代码生成组织成可审查、可�
 
 直接开发可从[四个项目的 Agent 与逐步提示词索引](examples/README.md)进入。各项目手册附可加载的角色定义、启动指令、工具命令、通过条件和失败后的恢复位置：[Java 十五步](examples/java-batch/AGENT-WORKFLOW.md)、[COBOL 源码生成](examples/cobol-generation/AGENT-WORKFLOW.md)、[COBOL 离线测试](examples/cobol-offline-tests/AGENT-WORKFLOW.md)、[差异分析与指定行重做](examples/result-differences/AGENT-WORKFLOW.md)。每个目录同时保留可运行的合成示例和附件用途对照。
 
+四个项目各有一份[从启动提示词到失败恢复的实跑记录](examples/README.md#在新项目里使用)，可以对照正常与故障回执检查自己的工具接入。
+
 ## 要解决的问题
 
 生成代码不等于完成交付。常见问题包括：代码和测试预期继承同一个需求误读；新代码失败后误用旧产物；提示词限制没有落实为工具权限；修正后复用旧测试结果；恢复任务时重置重试次数。

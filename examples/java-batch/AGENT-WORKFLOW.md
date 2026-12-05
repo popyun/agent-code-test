@@ -41,7 +41,7 @@
 | 01、04 | `mvn -version`，`mvn -B test-compile -DskipTests` | Maven 所用 JDK、本次构建日志、目标生产类和测试类。测试编译不会执行 JUnit。 |
 | 05 | 项目集成的 SpotBugs 命令，见分步提示词 | 核验扫描对象、排除项、报告和发现处置。公开 POM 未配置该插件。 |
 | 06–10 | 设计复核、输入读回、独立预期 | 99.99、100.00、100.01 三个输入分别预期 0.00、2.00、2.00。 |
-| 11–12 | `java -cp target/classes example.FeeBatch fixtures/amounts.txt`、`diff -u` | 将本次 stdout 写到 `artifacts/demo-01/actual.txt`，stderr 另存；diff 返回 0 相同、1 不同、>1 为工具错误。 |
+| 11–12 | `java -cp target/classes example.FeeBatch` 加第 08 步登记的输入路径、`diff -u` | 第 09 步读回与第 11 步执行共用 `input.path`。将本次 stdout 写到 `artifacts/demo-01/actual.txt`，stderr 与退出状态另存。diff 返回 0 相同、1 不同、>1 为工具错误。 |
 | 13–15 | `mvn -B clean verify -Pcoverage` | 读 Surefire 实际测试数及失败数、JaCoCo 报告与源码；对未覆盖的条件逐项说明。 |
 
 若 J-02 的实际费用为 0.00，保存实际输出、独立预期 2.00、输入和构建日志，回到条件生成处修复并整体重编。JUnit 或覆盖率成功都不能冲销这条差异。

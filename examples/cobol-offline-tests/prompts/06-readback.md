@@ -4,7 +4,7 @@
 
 **输入**　落盘测试包、独立布局和步骤 01 的预期表。
 
-**工具与操作**　用文件读取或 `od -An -tx1 artifacts/demo-01/packet/C-01.in` 检查 41 41 30 30 31 59；对应预期为 41 41 0a。正式资料按各文件规定分别确认 CP932、CRLF 或无分隔。
+**工具与操作**　先运行 `python3 packet.py check artifacts/demo-01/packet`，核对清单、全部 READY 物理文件及有无混入 HELD 文件。再用独立读取或 `od -An -tx1 artifacts/demo-01/packet/C-01.in` 按设计检查 41 41 30 30 31 59；对应预期为 41 41 0a。正式资料按各文件规定分别确认 CP932、CRLF 或无分隔。
 
 **交付**　每个 READY 用例的读回值、长度、与设计核对结果；空文件也登记存在性。
 

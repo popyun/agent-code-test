@@ -4,7 +4,19 @@
 
 **输入**　本次有效 class、已读回输入、作业入口、本次独立输出位置。
 
-**工具与操作**　合成例在项目目录执行 `java -cp target/classes example.FeeBatch fixtures/amounts.txt > artifacts/demo-01/actual.txt 2> artifacts/demo-01/job.err`，随后立即记录返回码。若步骤 08–09 核实了新生成的输入，将命令中的输入路径换成该文件，并在记录中保留其版本。
+**工具与操作**　在工程根目录重新读取第 08 步登记的输入路径，核对摘要仍与第 09 步一致。合成命令如下。重试前保留上次的输出、错误、返回码和差异记录，为新尝试选择独立的输出目录。
+
+```sh
+(
+  input_path=$(cat artifacts/demo-01/input.path) && \
+    java -cp target/classes example.FeeBatch "$input_path" > artifacts/demo-01/actual.txt 2> artifacts/demo-01/job.err
+  job_rc=$?
+  printf '%s\n' "$job_rc" > artifacts/demo-01/job.rc
+  exit "$job_rc"
+)
+```
+
+从 `job.rc` 读回退出状态，只有符合本次用例的状态才能进入输出比较。
 
 **交付**　用例范围、产物、输入、运行参数、实际输出和退出状态。
 
