@@ -20,6 +20,30 @@ mkdir "$build_dir" &&
 
 退出状态和逐项断言分别存档。直接核对仓库自带源码时把 `candidate` 设为 `.`。
 
+若本机缺 `cobc` 且可以使用 Docker，从本项目目录执行下面的容器示例。把 `run_dir` 换成本次通过静态检查的批次。容器从 Debian 软件源安装 GnuCOBOL，只读挂载候选目录，将日志、可执行文件与实际输出写入新的构建目录。如果已有可用的 GnuCOBOL 环境，也可在其中运行上面的本机命令。
+
+```sh
+run_dir=artifacts/demo-01
+candidate=$(cd "$run_dir/candidate" && pwd) &&
+build_dir="$PWD/$run_dir/build-container-01" &&
+mkdir "$build_dir" &&
+printf 'AA001Y\n' > "$build_dir/input" &&
+printf 'AA\n' > "$build_dir/expected" &&
+docker run --rm --workdir /src \
+  --mount "type=bind,source=$candidate,target=/src,readonly" \
+  --mount "type=bind,source=$build_dir,target=/out" \
+  debian:bookworm-slim sh -ec '
+    apt-get update > /out/packages.log 2>&1
+    apt-get install -y --no-install-recommends gnucobol >> /out/packages.log 2>&1
+    cobc -V > /out/compiler.txt
+    cobc -fixed -I . -x -o /out/demo DEMO.cbl > /out/compile.log 2>&1
+    /out/demo < /out/input > /out/actual 2> /out/run.log
+    cmp /out/expected /out/actual
+  '
+```
+
+容器退出 0 表示本轮安装、编译、执行与逐字节比较均成功。失败时从相应日志定位，保留本轮目录，用新目录复验。
+
 **交付**　记录编译器及方言、选项、成员查找顺序、日志和新产物；执行记录含返回码与输出。
 
 **通过条件**　合成例用新产物运行成功并输出单行 AA。目标环境的结论须有该环境自身的成功构建与运行证据。

@@ -1,5 +1,17 @@
 # Java 批处理 Agent 实跑记录
 
+## 从 README 复制到新 Codex 对话
+
+2026-12-05，在 `586a610` 的干净副本上验证。新对话先确认仓库根目录，随后原样收到 [README 的 Java 启动提示词](../../README.md#java-批处理生成与测试)。对话自行读取 `java-batch` 角色、启动文件和分步指令，完成 01–15。
+
+| 检查 | 本轮实绩 |
+| --- | --- |
+| 环境与恢复 | 宿主机执行 `mvn -version` 返回 127，保留首次日志。从 01 改用本机缓存的 `maven:3.9-eclipse-temurin-8` 镜像，读到 Maven 3.9.16、Temurin 1.8.0_504。 |
+| 工程与作业 | `mvn -B clean test-compile -DskipTests` 返回 0。用本次 class 调用 `example.FeeBatch`，作业和逐行比较均返回 0。输入 `99.99 / 100.00 / 100.01`，按规则先算出的费用、仓库预期和本次实绩均为 `0.00 / 2.00 / 2.00`。 |
+| 测试与覆盖 | 比较结果落盘后运行 `mvn -B clean verify -Pcoverage`，返回 0。独立读回 Surefire XML，3 个测试，失败、错误、跳过均为 0；JaCoCo XML 中 FeeBatch 覆盖 8/13 行、5/8 个分支。SpotBugs 按启动约定列为范围外。 |
+
+本轮在 `artifacts/demo-01/` 保留逐步日志、命令和三笔对照。实际输出及独立预期文件 SHA-256 均为 `94536450cfea4c8882414fb24283d086a80bf11d809f01149e1c7898dc0e8e68`。复查构建产物的 class 主版本为 52（Java 8）。
+
 ## VS Code 原生斜杠命令验证
 
 2026-12-05，VS Code 1.136.1（macOS arm64），内置 GitHub Copilot 0.64.1。以 `7625f60` 的合成项目副本为工作区，只信任该副本。核对了聊天面板的角色、该轮会话保存的 `promptFile` 引用与角色正文。

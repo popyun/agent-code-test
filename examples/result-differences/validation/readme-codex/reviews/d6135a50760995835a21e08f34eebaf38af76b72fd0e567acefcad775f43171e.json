@@ -1,0 +1,95 @@
+{
+  "id": "sample-1",
+  "field": "site",
+  "context_digest": "d6135a50760995835a21e08f34eebaf38af76b72fd0e567acefcad775f43171e",
+  "observations": {
+    "output_scope": {
+      "design": "合成设计 §2 规定站点比较方式，未给出应输出的记录与字段清单。",
+      "new_design": "本次未提供新侧站点字段的拆分设计。",
+      "old": "表头含 site，sample-1 行有站点值。",
+      "new": "表头含 site，sample-1 行也有站点值。",
+      "old_verdict": "missing-evidence",
+      "new_verdict": "missing-evidence",
+      "basis": "old.csv、new.csv 表头及第 2 行；rules.json 的 site.source。"
+    },
+    "row_selection": {
+      "design": "§2 未列筛选条件。",
+      "new_design": "本次未提供新侧站点字段的拆分设计。",
+      "old": "sample-1 已输出。",
+      "new": "同一键已输出，本行差异出现在已取得的字段值中。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant",
+      "basis": "old.csv、new.csv 第 2 行第 1 列及表头。"
+    },
+    "transformation": {
+      "design": "§2 要求逐位比较，未规定站点从源字段到导出字段的取值或类型转换。",
+      "new_design": "本次未提供新侧站点字段的拆分设计。",
+      "old": "最终文本为 007，源输入及中间记录缺失。",
+      "new": "最终文本为 7，源输入及中间记录缺失。",
+      "old_verdict": "missing-evidence",
+      "new_verdict": "missing-evidence",
+      "basis": "old.csv、new.csv 第 2 行 site；rules.json 的 site；本批未附源输入和导出记录。"
+    },
+    "null_blank": {
+      "design": "§2 对站点逐位比较，本行两端均有数字字符。",
+      "new_design": "本次未提供新侧站点字段的拆分设计。",
+      "old": "007 中没有空格，值非空。",
+      "new": "7 中没有空格，值非空。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant",
+      "basis": "old.csv、new.csv 第 2 行第 3 列。"
+    },
+    "representation": {
+      "design": "站点为 identifier，合成设计 §2 要求按字符逐位比较。条款未指定标准位数或样本应有值。",
+      "new_design": "本次未提供新侧站点字段的拆分设计。",
+      "old": "007 有三位，首两位均为 0。末位是 7。",
+      "new": "7 仅一位；两端字符序列不同，机械类别为 value-difference。要判断哪端符合应有值，仍需源记录与格式规定。",
+      "old_verdict": "missing-evidence",
+      "new_verdict": "missing-evidence",
+      "basis": "rules.json 的 site.kind 和 site.source；old.csv、new.csv 第 2 行 site；artifacts/codex-01/facts.json 的 sample-1/site。"
+    },
+    "code_mapping": {
+      "design": "§2 只说明如何比较站点，材料没有站点代码表或映射条款。",
+      "new_design": "本次未提供新侧站点字段的拆分设计。",
+      "old": "输出代码为 007，缺少旧侧映射资料。",
+      "new": "输出代码为 7，缺少新侧映射资料；两值是否指向同一站点待核。",
+      "old_verdict": "missing-evidence",
+      "new_verdict": "missing-evidence",
+      "basis": "rules.json 的 site；old.csv、new.csv 第 2 行 site；本批材料未附代码表。"
+    },
+    "exceptions": {
+      "design": "§2 可见摘录没有列出位宽豁免或例外清单。",
+      "new_design": "本次未提供新侧站点字段的拆分设计。",
+      "old": "可见材料未标记 007 适用例外。",
+      "new": "可见材料未标记 7 适用例外。",
+      "old_verdict": "missing-evidence",
+      "new_verdict": "missing-evidence",
+      "basis": "rules.json 的 site；两侧 CSV 第 2 行仅含 id、quantity、site。"
+    },
+    "split_changes": {
+      "design": "基准 §2 要求把站点作为字符序列逐位比较。",
+      "new_design": "本次未提供新侧站点字段的拆分设计。",
+      "old": "不适用，拆分对照针对新侧设计。",
+      "new": "只有导出值 7；缺少新侧拆分条款，无法查明其对字段类型及前导零的约定是否改变。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "missing-evidence",
+      "basis": "rules.json 的 site.source；new.csv 第 2 行 site；本批仅附基准摘录。"
+    }
+  },
+  "hypotheses": [
+    {
+      "cause": "新侧某一步可能把输入的站点文本当作数值，随后导出为 7。",
+      "evidence": "旧输出为 007，新输出为 7，外观变化与数字转换去掉前导零相符。",
+      "uncertainty": "新侧入口可能已收到 7；旧侧也可能给 7 补零。单看两个结果无法确定方向。",
+      "next_check": "取同一批 sample-1 在新侧入口的原文和类型；若为 007，再查导出前字段值和类型。若入口已是 7，沿新侧入口之后做数值转换不能解释两个零为何消失。"
+    },
+    {
+      "cause": "旧侧导出时可能将站点补足到三位。",
+      "evidence": "旧侧 007 恰比新侧 7 多两个前导零。",
+      "uncertainty": "未见旧侧格式定义，三位也可能来自其源记录。",
+      "next_check": "取旧侧 sample-1 导出前的原文及该列格式。若导出前为 7 且配置补至三位，支持此候选；若此前已为 007，则排除最终导出这一步补零。"
+    }
+  ],
+  "next_owner": "evidence-owner",
+  "summary": "sample-1 的站点旧为 007、新为 7。按合成设计 §2 逐位比较，两值不同。请证据提供方（evidence-owner）取两侧入口和导出前的站点原文、类型及新侧拆分条款，核对前导零在哪一步出现或消失。"
+}
