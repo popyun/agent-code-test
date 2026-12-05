@@ -17,3 +17,21 @@ mvn -B clean verify -Pcoverage
 [加载 Agent、逐步提示词与验收条件](AGENT-WORKFLOW.md) · [案例及十五步顺序](../../docs/cases/java-batch.md) · [原型编译与验证](../../docs/validation/java.md) · [附件用途与公开对应物](materials.md)
 
 [查看正常启动、边界失败与恢复的实跑记录](RUN-VALIDATION.md)
+
+## Codex 启动提示词
+
+在 Codex 中打开 `agent-code-test` 仓库根目录，将下面整段粘贴到新对话。每次运行选用新的输出目录。
+
+```text
+进入 examples/java-batch。
+读取 .github/agents/java-batch.agent.md 和 .github/prompts/run-java-batch.prompt.md，以 java-batch 的身份按 AGENT-WORKFLOW.md 的 01–15 步逐步读取提示词并实际执行。
+用 fixtures/amounts.txt 中的 99.99、100.00、100.01 验证费用规则。
+运行作业前，从规则独立算出三笔预期，并与 fixtures/expected.txt 核对。
+检查 JDK 8 和 Maven，从工程根目录干净地整体编译。
+用本次生成的 class 运行 example.FeeBatch，逐行比较实际输出。
+保存比较结果后再运行 JUnit 和 JaCoCo。
+SpotBugs 列为本例范围外。
+交付实际命令、退出码、三笔对照、测试数量和覆盖率报告位置。
+遇到失败时保留现场，从手册中最早受影响的步骤恢复。
+缺工具的步骤写明待验证。
+```
