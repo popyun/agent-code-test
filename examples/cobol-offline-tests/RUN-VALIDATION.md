@@ -1,5 +1,15 @@
 # COBOL 离线测试 Agent 实跑记录
 
+## VS Code 原生斜杠命令验证
+
+2026-12-05，VS Code 1.136.1（macOS arm64），内置 GitHub Copilot 0.64.1。以 `7625f60` 的合成项目副本为工作区，只信任该副本。核对了聊天面板的角色、该轮会话保存的 `promptFile` 引用与角色正文。
+
+以项目目录为独立工作区，从 `/` 补全选中 `/prepare-cobol-tests`，界面显示从设计准备测试资料、复读文件和检查回执的说明。提交后角色切换为 `cobol-packet`。会话以 [prepare-cobol-tests.prompt.md](.github/prompts/prepare-cobol-tests.prompt.md) 为根提示文件，角色正文与[定义文件](.github/agents/cobol-packet.agent.md)一致。
+
+该轮显示需要登录 GitHub Copilot，工具调用为 0。此次 IDE 会话尚未生成测试包，也没有执行或核验回执。
+
+## Codex 工具实跑
+
 2026-12-05，在 `d19607d` 的合成项目副本中，Codex 手动加载[启动提示词](.github/prompts/prepare-cobol-tests.prompt.md)指定的 [cobol-packet](.github/agents/cobol-packet.agent.md)，按[八步手册](AGENT-WORKFLOW.md)逐步调用工具。首次输入要求核对四条用例、生成包及两份报告。第 07 步完成时业务程序执行数仍为 0。后续另以已构建程序验证第 08 步。
 
 | 步骤 | 本次实际操作 | 观察与判断 |

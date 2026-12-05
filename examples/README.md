@@ -12,7 +12,7 @@
 四个项目的脱敏样例实跑记录包含启动任务、每步观察、首次失败、恢复位置与复验结果。按项目查看 [Java 批处理](java-batch/RUN-VALIDATION.md)、[COBOL 源码生成](cobol-generation/RUN-VALIDATION.md)、[COBOL 离线测试](cobol-offline-tests/RUN-VALIDATION.md)、[差异分析和单行重做](result-differences/RUN-VALIDATION.md)。
 
 1. 从上表打开对应手册。把示例目录作为工作区根目录打开，或将其中的 `.github/agents/`、`.github/prompts/`、`prompts/` 和手册一起复制到新项目，并带上准备使用的工具与样例。
-2. 替换设计、程序、输入路径和工具入口，约定本次范围及交付物。在 VS Code 选择手册中的角色，调用启动提示词。若客户端不能发现这些文件，手动载入角色正文，再发送启动和分步提示词。实际工具授权由所用客户端控制。[角色文件说明](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference) · [启动提示词说明](https://code.visualstudio.com/docs/agent-customization/prompt-files)
+2. 替换设计、程序、输入路径和工具入口，约定本次范围及交付物。在 VS Code 聊天框输入 `/`，从补全菜单选中带本项目说明的提示词，再确认角色选择器显示手册中的角色。Java 实测中直接发送同名文字曾保留默认角色；若遇到这种情况，可新建聊天并重新从菜单选择。执行工具前还需使该工作区可信，并确认聊天面板有可用模型。其他客户端可手动载入角色和启动提示词。[角色文件说明](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference) · [启动提示词说明](https://code.visualstudio.com/docs/agent-customization/prompt-files)
 3. 先用手册给出的合成任务对照通过和失败条件，再换正式输入。没有工具或实机回执的必需项标为待验证。公开角色和提示词均为独立重写；私藏原件按附件编号查阅。
 
 在仓库根目录运行 `python3 examples/test_examples.py` 检查合成正反例。示例 CI 另用 Java 8 运行 Maven/JUnit/JaCoCo，用 GnuCOBOL 构建主程序并交给测试包核验。

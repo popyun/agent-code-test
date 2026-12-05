@@ -1,5 +1,15 @@
 # 差异分析 Agent 实跑记录
 
+## VS Code 原生斜杠命令验证
+
+2026-12-05，VS Code 1.136.1（macOS arm64），内置 GitHub Copilot 0.64.1。以 `7625f60` 的合成项目副本为工作区，只信任该副本。核对了聊天面板的角色、该轮会话保存的 `promptFile` 引用与角色正文。
+
+在同一项目工作区，从 `/` 补全分别提交了两个入口。`/analyze-differences` 的根提示文件为[整批启动提示](.github/prompts/analyze-differences.prompt.md)，`/reanalyze-row` 的根提示文件为[单行重做提示](.github/prompts/reanalyze-row.prompt.md)。两轮都显示 `diff-coordinator`，角色正文均与[调度定义](.github/agents/diff-coordinator.agent.md)一致；两轮记录中的 `allowedSubagents` 都是 `["diff-row"]`。
+
+两轮都提示登录 GitHub Copilot，工具调用均为 0。当前可确认调度角色有权委派给 `diff-row`。实际派工、行候选生成、指定键复验和非目标行保持原样，均待已登录的 IDE 会话验证。
+
+## Codex 工具实跑
+
 2026-12-05，从基线 `d19607d` 的[整批启动提示词](.github/prompts/analyze-differences.prompt.md)加载 `diff-coordinator`，以 Codex 执行调度。在另一个模型会话按 `diff-row` 的定义派发行材料。逐行角色只写了被指派的候选文件，比较、校验和最终核对由调度角色完成。
 
 | 步骤 | 实际操作与判定 |
