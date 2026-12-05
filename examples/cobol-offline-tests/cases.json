@@ -1,0 +1,29 @@
+[
+  {
+    "id": "C-01",
+    "status": "READY",
+    "input": "AA001Y",
+    "expected": "AA\n",
+    "rule": "启用且数量至少为一，输出站点"
+  },
+  {
+    "id": "C-02",
+    "status": "READY",
+    "input": "AA000Y",
+    "expected": "",
+    "rule": "零数量产生空输出文件"
+  },
+  {
+    "id": "C-03",
+    "status": "READY",
+    "input": "AA001N",
+    "expected": "",
+    "rule": "未启用产生空输出文件"
+  },
+  {
+    "id": "C-04",
+    "status": "HELD",
+    "input": "AA001 ",
+    "rule": "空白状态的处置待确认"
+  }
+]

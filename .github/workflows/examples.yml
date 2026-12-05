@@ -1,0 +1,44 @@
+name: Verify public starter examples
+
+on:
+  pull_request:
+    paths: ['examples/**', '.github/workflows/examples.yml']
+  push:
+    branches: [main]
+    paths: ['examples/**', '.github/workflows/examples.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check packet, static inspection and comparison examples
+        run: python3 examples/test_examples.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Compile, run JUnit and compare the Java batch output
+        working-directory: examples/java-batch
+        run: |
+          mvn -B test-compile -DskipTests
+          mvn -B clean verify -Pcoverage
+          java -cp target/classes example.FeeBatch fixtures/amounts.txt > target/actual.txt
+          diff -u fixtures/expected.txt target/actual.txt
+          test -s target/site/jacoco/jacoco.xml
+      - name: Install GnuCOBOL for the synthetic example
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gnucobol
+      - name: Build the COBOL example and verify its three runnable cases
+        run: |
+          cobc -V
+          cobc -fixed -I examples/cobol-generation -x -o "$RUNNER_TEMP/demo" examples/cobol-generation/DEMO.cbl
+          python3 examples/cobol-offline-tests/packet.py prepare "$RUNNER_TEMP/packet"
+          python3 examples/cobol-offline-tests/run_demo.py "$RUNNER_TEMP/demo" "$RUNNER_TEMP/packet" "$RUNNER_TEMP/results"

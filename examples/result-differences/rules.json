@@ -1,0 +1,10 @@
+{
+  "quantity": {
+    "kind": "number",
+    "source": "合成设计 §1 数量按数值比较"
+  },
+  "site": {
+    "kind": "identifier",
+    "source": "合成设计 §2 站点按字符逐位比较"
+  }
+}

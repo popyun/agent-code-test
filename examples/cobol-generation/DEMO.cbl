@@ -1,0 +1,11 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           COPY ITEMREC.
+       PROCEDURE DIVISION.
+           ACCEPT ITEM-RECORD
+           IF ITEM-ACTIVE = "Y" AND ITEM-QTY >= 1
+               DISPLAY ITEM-SITE
+           END-IF
+           STOP RUN.
