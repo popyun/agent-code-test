@@ -1,0 +1,36 @@
+[
+  {
+    "id": "sample-1",
+    "field": "quantity",
+    "old": "007",
+    "new": "7",
+    "rule": {
+      "kind": "number",
+      "source": "合成设计 §1 数量按数值比较"
+    },
+    "context_digest": "a64a3f2410aa446086c982465403a130f76f50a536ec0fd7612a39aaa0db706d",
+    "class": "format-only",
+    "investigation": {
+      "hypothesis": null,
+      "counterevidence": null,
+      "next_check": null
+    }
+  },
+  {
+    "id": "sample-1",
+    "field": "site",
+    "old": "007",
+    "new": "7",
+    "rule": {
+      "kind": "identifier",
+      "source": "合成设计 §2 站点按字符逐位比较"
+    },
+    "context_digest": "d6135a50760995835a21e08f34eebaf38af76b72fd0e567acefcad775f43171e",
+    "class": "value-difference",
+    "investigation": {
+      "hypothesis": null,
+      "counterevidence": null,
+      "next_check": null
+    }
+  }
+]

@@ -1,0 +1,89 @@
+{
+  "id": "sample-1",
+  "field": "quantity",
+  "context_digest": "a64a3f2410aa446086c982465403a130f76f50a536ec0fd7612a39aaa0db706d",
+  "observations": {
+    "output_scope": {
+      "design": "§1 规定数量比较口径，未规定输出范围。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "旧表有 quantity 列，本行有值。",
+      "new": "新表也有 quantity 列，本行有值。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant",
+      "basis": "rules.json → quantity.source（合成设计 §1 数量按数值比较）；old.csv 与 new.csv 的 id=sample-1、quantity 列"
+    },
+    "row_selection": {
+      "design": "§1 未列记录筛选条件。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "旧表中找到 id=sample-1 的记录。",
+      "new": "新表中找到同一 id 的记录，可直接对照本行。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant",
+      "basis": "rules.json → quantity.source（合成设计 §1 数量按数值比较）；old.csv 与 new.csv 的 id=sample-1、quantity 列"
+    },
+    "transformation": {
+      "design": "quantity.kind 为 number，§1 要求按数值比较。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "原文“007”可按数值解读为 7。",
+      "new": "原文“7”可按数值解读为 7；两侧数值相等。",
+      "old_verdict": "match",
+      "new_verdict": "match",
+      "basis": "rules.json → quantity.source（合成设计 §1 数量按数值比较）；old.csv 与 new.csv 的 id=sample-1、quantity 列；artifacts/codex-01/facts.json 对应行 class=format-only。"
+    },
+    "null_blank": {
+      "design": "§1 未列空值处理条款。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "“007”为非空数字文本。",
+      "new": "“7”为非空数字文本。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant",
+      "basis": "rules.json → quantity.source（合成设计 §1 数量按数值比较）；old.csv 与 new.csv 的 id=sample-1、quantity 列"
+    },
+    "representation": {
+      "design": "§1 规定数值等价，未说明 CSV 数量字段是否须按固定位宽输出。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "“007”有三位，前两位是零，无显式正负号。",
+      "new": "“7”有一位，无前导零或显式正负号。",
+      "old_verdict": "unclear-rule",
+      "new_verdict": "unclear-rule",
+      "basis": "rules.json → quantity.source（合成设计 §1 数量按数值比较）；old.csv 与 new.csv 的 id=sample-1、quantity 列"
+    },
+    "code_mapping": {
+      "design": "§1 将本字段定义为数值，未给出代码映射。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "“007”可直接解读为数量 7。",
+      "new": "“7”可直接解读为数量 7，两侧数值等价无需借助映射。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant",
+      "basis": "rules.json → quantity.source（合成设计 §1 数量按数值比较）；old.csv 与 new.csv 的 id=sample-1、quantity 列"
+    },
+    "exceptions": {
+      "design": "已查 §1 摘录，只有数量按数值比较，未列例外。",
+      "new_design": "未提供新侧拆分设计。",
+      "old": "旧值可按一般数字规则解读。",
+      "new": "新值可按同一规则解读。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "irrelevant",
+      "basis": "rules.json → quantity.source（合成设计 §1 数量按数值比较）；old.csv 与 new.csv 的 id=sample-1、quantity 列"
+    },
+    "split_changes": {
+      "design": "分割前仅有 §1 的数值比较要求，没有 CSV 输出宽度条款。",
+      "new_design": "缺少新侧数量字段拆分设计及其导出格式条款。",
+      "old": "旧侧不适用，旧表保存了原文“007”。",
+      "new": "分割后可见原文“7”，缺新侧拆分条款，无法核对改动是否由设计指定。",
+      "old_verdict": "irrelevant",
+      "new_verdict": "missing-evidence",
+      "basis": "rules.json → quantity.source（合成设计 §1 数量按数值比较）；old.csv 与 new.csv 的 id=sample-1、quantity 列；本行派发清单仅有基准摘录。"
+    }
+  },
+  "hypotheses": [
+    {
+      "cause": "两侧可能对同一数量采用了不同的 CSV 输出格式，例如旧侧写成三位。",
+      "evidence": "两侧输出仅差两个前导零，数值均为 7，机械比较记录为 format-only。",
+      "uncertainty": "仅一个样本，无法推断固定三位。也可能是源输入已经分别为“007”和“7”，导出时各自照录。",
+      "next_check": "调取 sample-1 两侧交给导出器时的 quantity 原文及类型，对照 CSV；若入参已呈现对应差异且按原文写出，即推翻本行差异始于导出格式的候选。"
+    }
+  ],
+  "next_owner": "rule-owner",
+  "summary": "sample-1 数量由“007”变为“7”，按 §1 数值均为 7。请规则负责人（rule-owner）核对两侧 CSV 是否约定输出位宽，再取同键导出入参核实前导零来源。"
+}
