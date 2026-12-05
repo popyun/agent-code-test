@@ -8,6 +8,15 @@ Agent Code & Test explores how to turn AI-assisted programming into a reviewable
 
 **Current stage: specification 2.2 and an executable logic reference model.** This repository includes requirements, stage contracts, risk controls, and an offline gate model using synthetic states. Model-provider integration, a production executor, filesystem isolation, and real project build/test adapters are planned work.
 
+## Practice cases and design template
+
+The following guides are in Chinese. The cases use synthetic examples to explain design and acceptance decisions.
+
+- [Java batch generation and testing](docs/cases/java-batch.md) and its [build and verification workflow](docs/validation/java.md)
+- [COBOL source generation](docs/cases/cobol-generation.md), [offline test preparation](docs/cases/cobol-offline-tests.md), and the [target-environment verification workflow](docs/validation/cobol.md)
+- [Investigating differences between system outputs](docs/cases/result-differences.md)
+- [Reusable Agent design template](docs/templates/agent-design.md)
+
 ## The problem
 
 Generated code is only part of delivery. Code and test expectations can inherit the same requirement error. A failed build can leave an older artifact that is accidentally executed. Prompt instructions may not enforce tool permissions. A repair can retain outdated test results, and a resumed task can reset its retry allowance.
