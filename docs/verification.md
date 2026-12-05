@@ -13,6 +13,12 @@ python3 -m reference.gate_model
 python3 -m reference.gate_model --output artifacts/gate-checks.json
 ```
 
+## Public starter run / 公开示例实跑
+
+The [public starters](../examples/README.md) have a separate executable check. The recorded run used Java 8 and Maven to compile the synthetic batch, run JUnit, produce a coverage report and compare its command-line output with the three independently specified boundary values. GnuCOBOL compiled the example main program with its COPY member. Its returned bytes and exit codes matched the three runnable cases; the fourth case was held. Python checks also exercised missing receipts, mismatched bytes, incomplete static analysis and duplicate comparison keys. [Public starter run](https://github.com/popyun/agent-code-test/actions/runs/47479293517)
+
+以上实跑针对公开重写的合成作业。原业务程序的专有构建环境、目标方言及生产数据仍需各项目自行验收。
+
 ## Reproducible baseline / 可复现基线
 
 | Item | Scope | Baseline |
