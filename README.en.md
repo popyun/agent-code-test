@@ -17,6 +17,8 @@ The following guides are in Chinese. The cases use synthetic examples to explain
 - [Investigating differences between system outputs](docs/cases/result-differences.md)
 - [Reusable Agent design template](docs/templates/agent-design.md)
 
+Each case has a separate, independently written starter: [Java batch](examples/java-batch/README.md), [COBOL generation](examples/cobol-generation/README.md), [offline test packets](examples/cobol-offline-tests/README.md), and [output comparison](examples/result-differences/README.md). The material inventories map each original attachment's role to a public example, a description, or a private-only entry.
+
 ## The problem
 
 Generated code is only part of delivery. Code and test expectations can inherit the same requirement error. A failed build can leave an older artifact that is accidentally executed. Prompt instructions may not enforce tool permissions. A repair can retain outdated test results, and a resumed task can reset its retry allowance.

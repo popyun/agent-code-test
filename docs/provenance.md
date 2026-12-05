@@ -8,6 +8,12 @@ The initial publication includes no raw conversation export, original images, or
 
 首次公开不包含原会话导出、图片、企业模板、专用源码、本机路径或私有仓库链接。历史版本代表方案迭代，真实运行能力以当前文件及可复现证据为准。
 
+## Practice cases and attachments / 案例与附件
+
+The four practice cases were checked against the original conversations and their attachments. The public examples are independent implementations with synthetic fixtures. The per-project inventories describe attachment roles and distinguish runnable public examples from documentation and private-only materials.
+
+四个实践案例逐项核对了原会话与上传附件。公开仓库保留独立编写的源码、合成数据和按项目整理的用途索引。原附件、供应商实现、原工作簿及截图仅私下保存。示例测试结论仅适用于对应的公开代码和运行环境。
+
 ## General engineering references / 通用资料
 
 - [NIST SP 800-218](https://csrc.nist.gov/pubs/sp/800/218/final) separates source review and executable testing in PW.7 and PW.8. Its primary scope is software security; it is not a business-correctness certification for this project.

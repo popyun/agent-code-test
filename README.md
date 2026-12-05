@@ -21,6 +21,8 @@ Agent Code & Test 探索怎样把 AI 辅助代码生成组织成可审查、可�
 
 需要制定工程验收步骤时，分别参阅 [Java 整体构建与作业验证](docs/validation/java.md)和 [COBOL 本地检查与目标环境验证](docs/validation/cobol.md)。
 
+可以从四份独立重写的源码开始开发：[Java 批处理与 JUnit](examples/java-batch/README.md)、[COBOL 源码与静态检查](examples/cobol-generation/README.md)、[离线测试包与回执校验](examples/cobol-offline-tests/README.md)、[按字段规则分析差异](examples/result-differences/README.md)。每个目录都附有原附件用途对照。公开示例使用合成数据，业务原件与第三方工具留在私有资料中。
+
 ## 要解决的问题
 
 生成代码不等于完成交付。常见问题包括：代码和测试预期继承同一个需求误读；新代码失败后误用旧产物；提示词限制没有落实为工具权限；修正后复用旧测试结果；恢复任务时重置重试次数。
