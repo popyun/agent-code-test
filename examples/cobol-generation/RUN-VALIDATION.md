@@ -1,5 +1,15 @@
 # COBOL 源码生成 Agent 实跑记录
 
+## VS Code 原生斜杠命令验证
+
+2026-12-05，VS Code 1.136.1（macOS arm64），内置 GitHub Copilot 0.64.1。以 `7625f60` 的合成项目副本为工作区，只信任该副本。核对了聊天面板的角色、该轮会话保存的 `promptFile` 引用与角色正文。
+
+以项目目录为独立工作区，输入 `/` 并选中 `/generate-cobol`。聊天框显示源码生成和静态报告的说明，提交后角色切换为 `cobol-builder`。本轮的根提示文件是 [generate-cobol.prompt.md](.github/prompts/generate-cobol.prompt.md)，角色正文与[定义文件](.github/agents/cobol-builder.agent.md)一致。
+
+该轮显示需要登录 GitHub Copilot，工具调用为 0。此次 IDE 会话尚未调用静态检查器或 GnuCOBOL。
+
+## Codex 工具实跑
+
 2026-12-05，从[启动提示词](.github/prompts/generate-cobol.prompt.md)解析出 `cobol-builder`，在 Codex 会话载入[角色](.github/agents/cobol-builder.agent.md)、任务正文与各步提示词。输入基线为 `d19607d` 的公开样例。任务采用公开的 Markdown 审查表范围，复核现成的 DEMO 源码，并在隔离目录验证候选包。下面的退出码来自实际工具调用。
 
 | 步骤 | 工具和实际观察 | 判定 |

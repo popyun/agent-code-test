@@ -1,5 +1,15 @@
 # Java 批处理 Agent 实跑记录
 
+## VS Code 原生斜杠命令验证
+
+2026-12-05，VS Code 1.136.1（macOS arm64），内置 GitHub Copilot 0.64.1。以 `7625f60` 的合成项目副本为工作区，只信任该副本。核对了聊天面板的角色、该轮会话保存的 `promptFile` 引用与角色正文。
+
+输入 `/run-java-batch` 后，聊天记录确实引用了仓库的 [run-java-batch.prompt.md](.github/prompts/run-java-batch.prompt.md)。第一次直接发送完整名称时，会话仍使用内置 `Agent`。新聊天中输入 `/`，选中有项目说明的补全项，再提交，界面的角色切换为 `java-batch`。该轮记录的角色正文与[定义文件](.github/agents/java-batch.agent.md)一致。
+
+该轮显示需要登录 GitHub Copilot，工具调用为 0。此次 IDE 会话尚未执行 Maven、JUnit 或作业比较。
+
+## Codex 工具实跑
+
 2026-12-05，Codex 从[启动提示词](.github/prompts/run-java-batch.prompt.md)取得角色名 `java-batch`，加载[角色定义](.github/agents/java-batch.agent.md)、[执行手册](AGENT-WORKFLOW.md)和十五份分步提示词。启动任务使用三笔边界金额，验收范围包括工程编译、作业输出、JUnit 和 JaCoCo。SpotBugs 在启动时列为范围外，公开 POM 未配置其插件。
 
 基准为提交 `d19607d` 的合成项目。采用手动加载提示词的方式，模型实际调用文件和终端工具；本次没有操作 VS Code 的斜杠命令界面。主机缺 Maven，01 停在环境检查，切换到隔离的 Linux ARM64 容器后继续。`mvn -version` 返回 Maven 3.9.16、Temurin 1.8.0_504。源码只在隔离副本中变更。
